@@ -3,6 +3,7 @@ name: epic
 description: Sync an OpenSpec change to GitHub — a milestone (or parent issue) plus one ticket per task, tagged [TASK-n] in tasks.md.
 disable-model-invocation: true
 argument-hint: "[change-name] [--tracking milestone|epic|both] [--group-by section] [--dry-run]"
+model: sonnet
 ---
 
 # Sync an OpenSpec change to GitHub

@@ -87,3 +87,55 @@ def test_workflow_rule_sends_broad_reading_to_the_reader():
 
 def test_router_answers_code_questions_with_the_reader():
     assert re.search(r"`reader` agent.*haiku", ROUTER.read_text())
+
+
+# --- v4.3: cheaper skills, fewer descriptions per request, fresh context between phases ----------
+
+SKILL_MODELS = {"decision": "sonnet", "spec": "sonnet", "epic": "sonnet", "retro": "sonnet", "status": "haiku"}
+NOW_MANUAL = ("tdd", "interface-first-design", "secure-self-review", "plan-change")
+
+
+def test_skills_pin_a_cheaper_model():
+    for skill, model in SKILL_MODELS.items():
+        assert frontmatter(PLUGIN / f"skills/{skill}/SKILL.md").get("model") == model, skill
+
+
+def test_skills_duplicated_by_the_rules_are_manual_only():
+    for skill in NOW_MANUAL:
+        assert frontmatter(PLUGIN / f"skills/{skill}/SKILL.md").get("disable-model-invocation") == "true", skill
+
+
+def test_skills_follow_manual_skills_by_path_not_by_invocation():
+    for skill in ("task", "review", "dod"):
+        text = (PLUGIN / f"skills/{skill}/SKILL.md").read_text()
+        for manual in NOW_MANUAL:
+            for mention in re.findall(rf"`{manual}`[^\n]*", text):
+                assert "SKILL.md" in mention or "/eng:" in mention, f"{skill}: {mention}"
+
+
+def test_router_does_not_send_decisions_to_opus():
+    row = next(line for line in ROUTER.read_text().splitlines() if "decision" in line and line.startswith("|"))
+    assert "sonnet" in row and "opus" not in row
+
+
+def test_task_suggests_a_fresh_context_before_review_and_before_fixes():
+    task = TASK.read_text()
+    assert task.count("/clear") >= 2
+    review = (PLUGIN / "skills/review/SKILL.md").read_text().lower()
+    assert "after /clear" in review and "resume" in review
+
+
+WORKFLOW_ESSENTIALS = (
+    "Never edit a file you have not read", "ASK", "OpenSpec change", "lite path", "decision",
+    "failing test", "drive-by", "dependencies", "TODO", "fake success", "weaken", "obfuscate", "twice",
+    "sonnet", "opus", "planner", "reader", "haiku", "ponytail", "pstack", "doc comments", "interrogate",
+    "Report real output", "/eng:dod", "Conventional Commits", "[<KIND>-<n>]", "ISSUE", "Closes #<n>",
+    "[NO-ISSUE]", "Never merge", "claim", "tasks.md", "block", "force-push", "secrets",
+)
+
+
+def test_workflow_rule_is_condensed_without_losing_rules():
+    rule = (PLUGIN / "template/.claude/rules/workflow.md").read_text()
+    missing = [phrase for phrase in WORKFLOW_ESSENTIALS if phrase not in rule]
+    assert missing == []
+    assert len(rule.split()) < 580  # was 654 words (counted the same way) before v4.3

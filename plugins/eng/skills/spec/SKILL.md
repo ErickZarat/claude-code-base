@@ -3,6 +3,7 @@ name: spec
 description: Check an OpenSpec change is ready — spec lint, scenario IDs for tests, ambiguity questions; with --before-archive, every scenario tested.
 disable-model-invocation: true
 argument-hint: "[change-name] [--before-archive]"
+model: sonnet
 ---
 
 # Spec check

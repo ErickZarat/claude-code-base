@@ -1,6 +1,7 @@
 ---
 name: decision
 description: Use when a design chooses between real alternatives or changes architecture — record it in docs/decisions/ with decisions.py.
+model: sonnet
 ---
 
 # Record a decision

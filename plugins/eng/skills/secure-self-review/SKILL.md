@@ -1,6 +1,7 @@
 ---
 name: secure-self-review
 description: Use after changing input handling, auth, data access, config, secrets, networking or dependencies: scan and review the diff for security issues.
+disable-model-invocation: true
 ---
 
 # Secure self-review

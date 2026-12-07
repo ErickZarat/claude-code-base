@@ -1,6 +1,7 @@
 ---
 name: interface-first-design
 description: Use when adding or changing anything external or replaceable (DB, cache, queue, API, storage, payments, clock): port + adapter + DI.
+disable-model-invocation: true
 ---
 
 # Interface-first design (ports and adapters)

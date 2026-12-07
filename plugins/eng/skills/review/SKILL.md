@@ -12,6 +12,11 @@ Two roles, never mixed:
   (read that file; do not re-explain it). They raise findings; they never edit code.
 - **Author** = this session. It remediates findings; it never marks its own fix as verified — the next round does.
 
+## Resume after /clear
+Start by reading the ledger. If its last round has a checkpoint decision and chosen IDs still OPEN, resume at
+remediation of those IDs — don't start a new round. If the fixes are done but not confirmed, resume at the gates +
+self-check. Only with nothing pending does `/eng:review` start a new round.
+
 ## Severity and finding types
 
 | Severity | Code | Meaning | Must be resolved to exit? |
@@ -112,7 +117,7 @@ with a failing test is not understood yet — ask the user or the reviewer's tex
 Before marking any BLK/MAJ FIXED run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/fix_brief_check.py" <ledger>`; it must exit 0.
 
 - **Bugs / missing behaviour / missing tests:** TDD — write a failing test that reproduces the finding, show it fail,
-  fix, show it pass (`tdd` skill). Never weaken an existing test to resolve a finding.
+  fix, show it pass (`tdd`, `${CLAUDE_PLUGIN_ROOT}/skills/tdd/SKILL.md`). Never weaken an existing test to resolve a finding.
 - **Questions:** answer from code/spec. If the answer needs a product or business decision, ask the user and pause the loop.
   If the answer reveals a problem, convert it into a new finding with a severity.
 - **Minor / suggestions:** fix, or DECLINE with a concrete reason (scope, trade-off, conflicts with spec). No silent ignores.

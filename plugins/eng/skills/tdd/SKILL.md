@@ -1,6 +1,7 @@
 ---
 name: tdd
 description: Use before writing any production code for a feature, change or bug fix: red → green → refactor with real test output.
+disable-model-invocation: true
 ---
 
 # Test-driven development

@@ -32,7 +32,7 @@ Ask the user: "Use OpenSpec for this project?"
   `${CLAUDE_PLUGIN_ROOT}/openspec/config-rules.yaml`, replace existing lines starting with `[eng]`, keep the project's
   own rules. Show the diff before writing. These make OpenSpec write measurable scenarios, NFR and Contracts sections,
   and annotated, PR-sized tasks.
-- No: the `plan-change` skill is the planning workflow.
+- No: `/eng:plan-change` is the planning workflow.
 
 ## 5. Static analysis (so mechanical issues fail the build, not a review)
 Propose, show the diff, and apply after the user agrees — only for the stack detected, reusing existing config:

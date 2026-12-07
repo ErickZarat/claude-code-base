@@ -31,7 +31,7 @@ Paste the real result (pass/fail counts or the error), not "should work".
 
 ## 3. Security
 Covered by the self-check (its gates run gitleaks/semgrep; its Security section is the secure-self-review checklist).
-Run the full `secure-self-review` skill only when the change touches auth, secrets, crypto or payment flows.
+Follow the full `secure-self-review` (`${CLAUDE_PLUGIN_ROOT}/skills/secure-self-review/SKILL.md`) only when the change touches auth, secrets, crypto or payment flows.
 
 ## 4. Summary to the user
 ```

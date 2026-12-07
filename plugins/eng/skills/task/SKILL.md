@@ -37,7 +37,7 @@ Scope is **this ticket only**. Anything else you discover goes in the PR's *Pend
 No `github.json` lists this issue → no proposal needed:
 - Acceptance criteria come from the issue body (`## Acceptance criteria` or the expected behaviour); confirm 2–5
   criteria with the user if the issue is vague.
-- **Bug:** first a failing test that reproduces it (`tdd`), then the fix.
+- **Bug:** first a failing test that reproduces it (`tdd` — follow `${CLAUDE_PLUGIN_ROOT}/skills/tdd/SKILL.md`), then the fix.
 - **Specs:** search `openspec/specs/` for the behaviour. Fix restores specified behaviour → no spec change; mark the
   regression test `spec: <capability>/<scenario>`. Fix *changes* specified behaviour → stop and ask: open an OpenSpec
   change (`/opsx:propose`) or let the user approve updating the spec in this PR.
@@ -62,7 +62,7 @@ then implement it here on the session's model (plan on opus, build on sonnet). T
   for what you'll change, `graphify affected "<Symbol>"` for its callers — instead of grepping and reading files.
 - **Files** to touch, and the **existing code to reuse** (`path:Symbol` — ponytail ladder: in the codebase → stdlib → installed dependency) — plus the matching
   reference pattern from CLAUDE.md *Patterns*.
-- **Ports/adapters** involved (`interface-first-design`), and any contract change (backwards compatible?).
+- **Ports/adapters** involved (`interface-first-design` — `${CLAUDE_PLUGIN_ROOT}/skills/interface-first-design/SKILL.md`), and any contract change (backwards compatible?).
 - **Behaviours = tests**, in TDD order: each acceptance criterion with its scenario ID, plus edge and failure cases
   (empty, invalid, not found, limits, permission, downstream failure/timeout).
 - **NFR targets** that apply (latency, volume, security, observability) and how the code meets them
@@ -80,9 +80,9 @@ Continue straight away unless there is an open question or the plan deviates fro
 For a section ticket, work its tasks in order (respecting `after:` inside the section); each task = TDD cycle(s) +
 one commit `<tag> <type>(<scope>): <task title> (<task key>)`, e.g. `[TASK-50] feat(refunds): add Refund entity (1.2)`.
 
-`tdd` for every acceptance criterion (failing test shown first) — each test carries a marker comment with the
+TDD (`tdd`, `${CLAUDE_PLUGIN_ROOT}/skills/tdd/SKILL.md`) for every acceptance criterion (failing test shown first) — each test carries a marker comment with the
 scenario it proves (`// spec: billing/refund-above-total-is-rejected`); ponytail's ladder before new code,
-`interface-first-design` for anything external; the `decision` skill when you choose between real alternatives;
+ports for anything external (`interface-first-design`, `${CLAUDE_PLUGIN_ROOT}/skills/interface-first-design/SKILL.md`); the `decision` skill when you choose between real alternatives;
 contract changes (.proto/OpenAPI/events) stay backwards compatible unless the spec says otherwise.
 Do **not** edit `tasks.md` in a task PR (parallel PRs would conflict on it): the merged PR closes the ticket, and
 `/eng:epic` / `/eng:status` tick closed tasks in one commit.
@@ -116,6 +116,9 @@ PR: every finding fixed here is one the review round doesn't raise.
   (`Closes #<n>` links the PR to the issue — it shows under the issue's *Development* and closes it on merge.)
 
 ## 7. One review round on the PR
+**Fresh context first:** everything the review needs is on disk (plan, ledger, PR), so tell the user to `/clear`
+and run `/eng:review <PR#>` — the implementation conversation only adds tokens to every review turn. After the
+checkpoint, suggest `/clear` again before the fixes: `/eng:review <PR#>` resumes from the ledger.
 Follow `${CLAUDE_PLUGIN_ROOT}/skills/review/SKILL.md` for this PR — one round with every reviewer, the checkpoint,
 your chosen fixes confirmed by gates + self-check; more rounds only if the user asks with `--max-rounds` (depth from
 `--depth`, else triage and the project minimum — `standard` by default: every dedicated reviewer runs). It **stops

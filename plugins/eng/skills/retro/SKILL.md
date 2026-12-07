@@ -3,6 +3,7 @@ name: retro
 description: Learn from past reviews — find review findings that keep recurring across PRs and propose one-line rules to prevent them.
 disable-model-invocation: true
 argument-hint: "[--min N]"
+model: sonnet
 ---
 
 # Retro: turn recurring review findings into rules

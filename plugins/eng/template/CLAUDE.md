@@ -37,19 +37,19 @@ TODO: where domain code, adapters, config, tests and migrations live.
 
 ## Planning workflow
 - If an `openspec/` folder exists: every non-trivial change goes through OpenSpec. Do not code ahead of an approved change:
-  `/opsx:propose` → `/eng:spec` (lint + questions) → approve → `/eng:epic` (milestone + one ticket per task) →
+  `/opsx:propose` → `/eng:spec` (lint + questions) → approve → `/eng:epic` (milestone + one ticket per tasks.md section) →
   `/eng:task next` per ticket = one tasks.md section (one branch + one PR each, DoD + one review round) → merge →
   `/eng:spec --before-archive` → `/opsx:archive`.
 - Bugs and small fixes: `/eng:task <issue>` or `/eng:task new "title" --bug` (lite path, no proposal).
 - Team: `/eng:status` shows who is on what, what is blocked and what is ready; `/eng:task next` claims the next ready ticket.
-- Decisions: `docs/decisions/` (`decision` skill). Recurring review findings → `/eng:retro` → `.claude/rules/learned.md`.
-- Otherwise: use the `plan-change` skill before writing code for anything beyond a one-file fix.
+- Decisions: `docs/decisions/` (`/eng:decision`). Recurring review findings → `/eng:retro` → `.claude/rules/learned.md`.
+- Otherwise: run `/eng:plan-change` before writing code for anything beyond a one-file fix.
 
 ## Non-negotiables (details in .claude/rules/)
 1. No vibe coding: understand → plan → small verified steps. Ask when requirements are ambiguous.
-2. TDD always: failing test first, then minimum code, then refactor (`tdd` skill).
+2. TDD always: failing test first, then minimum code, then refactor (testing.md, `/eng:tdd`).
 3. Write the least code that works: reuse the codebase, stdlib and installed dependencies first (ponytail).
-4. Depend on interfaces, not implementations (`interface-first-design` skill).
+4. Depend on interfaces, not implementations (architecture.md, `/eng:interface-first-design`).
 5. Never write, print, log or commit secrets. No backdoors, debug bypasses or hidden flags.
 6. A task is done only when `dod` passes. A PR is ready only after one `/eng:review` round: chosen findings fixed and
    confirmed by gates + self-check, every requirement implemented and tested, unfixed blockers listed as pending.

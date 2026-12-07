@@ -398,8 +398,10 @@ See [Review cycle in detail](#review-cycle-in-detail).
 
 ## Skills Claude uses automatically
 
-You don't need to call these; the rules and skill descriptions make Claude use them at the right moment.
-You can still ask for them by name ("use the tdd skill"). Choosing the least code (reuse → stdlib → dependency → one
+Since v4.3 only `router`, `dod`, `self-check` and `decision` are model-invoked. `tdd`, `interface-first-design`,
+`plan-change` and `secure-self-review` are manual (`/eng:<name>`): the rules already carry what they enforce, and
+`/eng:task`, `/eng:dod` and `/eng:review` read their SKILL.md when a step needs them — so their descriptions no
+longer cost tokens on every request. Choosing the least code (reuse → stdlib → dependency → one
 line) is ponytail's job — see [Companion plugins](#companion-plugins-ponytail-and-pstack).
 
 | Skill | Triggers when | What it enforces |
@@ -685,11 +687,14 @@ Reviews are the expensive part: every reviewer subagent is a separate context. W
 | Cheaper models | Reviewers on sonnet, fix verification on haiku; opus only with `--depth thorough` |
 | Read once | One review packet per round instead of each reviewer exploring the repo |
 | Tools before AI | Build/tests/lint/gitleaks/semgrep run first; reviewers don't repeat them |
-| Smaller re-reviews | Later rounds read only the remediation diff; max 3 rounds |
-| Small always-on cost | Review skills are manual-only; all descriptions are short |
+| Smaller re-reviews | One round by default; extra rounds (`--max-rounds`) read only the remediation diff |
+| Small always-on cost | Review skills and the skills the rules already cover are manual-only; all descriptions are short; workflow rule condensed |
+| Right model per skill | `decision`, `spec`, `epic`, `retro` pinned to sonnet, `status` to haiku; sessions default to sonnet; `planner` on opus; `reader` on haiku |
+| Fresh context per phase | `/eng:task` suggests `/clear` before the review and before the fixes; `/eng:review` resumes from the ledger |
 
 Your habits matter as much:
-- **`/clear` between tasks** — a long session re-sends its whole history on every request. Start each review in a fresh session.
+- **`/clear` between tasks and phases** — a long session re-sends its whole history on every request. `/clear` after
+  opening the PR and again after the review checkpoint; `/eng:review <PR#>` picks up from the ledger.
 - **Disable skills/plugins you don't use** in `/plugin` — every enabled skill's description is sent on every request.
 - **Pick the depth on purpose:** `thorough` (opus) for risky changes; `quick` only if you explicitly accept a single reviewer.
 - Check what a review cost with `/cost` (or the usage view) and compare depths.

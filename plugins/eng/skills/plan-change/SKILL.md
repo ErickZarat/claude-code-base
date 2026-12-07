@@ -1,6 +1,7 @@
 ---
 name: plan-change
 description: Use before any change larger than a one-file fix in a repo without openspec/: write a short plan and wait for approval.
+disable-model-invocation: true
 ---
 
 # Plan a change

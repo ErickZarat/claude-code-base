@@ -3,6 +3,20 @@
 All notable changes to the `eng-standards` plugin. Versions follow semver; the version lives in
 `plugins/eng-standards/.claude-plugin/plugin.json`.
 
+## [4.3.0] — 2026-12-07
+### Changed — fewer tokens per request
+- Skills pin a cheaper model: `decision`, `spec`, `epic`, `retro` → sonnet; `status` → haiku. The router no longer
+  sends decisions to opus.
+- `tdd`, `interface-first-design`, `plan-change`, `secure-self-review` are now manual-only (`/eng:<name>`): the rules
+  already enforce them, and `/eng:task`, `/eng:dod`, `/eng:review` read their SKILL.md by path when a step needs them.
+  Their descriptions no longer ride on every request. The router reaches all of them.
+- `/eng:task` suggests `/clear` before the review and again before the fixes; `/eng:review` resumes from the ledger
+  after `/clear` (pending fixes → remediation; fixes done → gates + self-check; nothing pending → new round).
+- Workflow rule condensed (~13% shorter) with every rule kept; template CLAUDE.md, testing rule and bootstrap point
+  to the `/eng:` commands.
+### Migration
+- Re-run `/eng:setup` for the condensed workflow rule and the updated CLAUDE.md / testing rule.
+
 ## [4.2.0] — 2026-12-07
 ### Changed — the right model for each kind of work
 - Template `.claude/settings.json` sets `"model": "sonnet"`: sessions code on sonnet. `/eng:setup` offers to add it to

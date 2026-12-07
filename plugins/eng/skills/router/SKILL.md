@@ -23,8 +23,9 @@ with the 2–3 candidate rows; never guess.
 | who is doing what / what's blocked | `/eng:status` | subagent, model haiku |
 | to understand code: how, why, where | `reader` agent (haiku) with `graphify query "<question>"`; deeper explanation → `/pstack:how`, `/pstack:why` | `reader` agent, model haiku |
 | less code / "is this over-engineered" | `/ponytail-review` (diff) or `/ponytail-audit` (repo) | main session |
-| an architecture decision recorded | `decision` skill — on opus, **ask first** | main session |
-| a plan without OpenSpec | `plan-change` skill — via the `planner` agent, `mode: task-plan`, **model opus** | planner subagent (opus) |
+| an architecture decision recorded | `/eng:decision` (pinned to sonnet) | main session, sonnet |
+| a plan without OpenSpec | `/eng:plan-change` — via the `planner` agent, `mode: task-plan`, **model opus** | planner subagent (opus) |
+| how to write the test first / design a port / self-review security | `/eng:tdd`, `/eng:interface-first-design`, `/eng:secure-self-review` | main session |
 | lessons from past reviews | `/eng:retro` | main session |
 | set up / update the standards in this repo | `/eng:setup` (`/eng:bootstrap` for CLAUDE.md only) | main session |
 

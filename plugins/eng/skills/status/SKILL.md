@@ -3,6 +3,7 @@ name: status
 description: Team board for an OpenSpec change — who is on which ticket, what is in review, blocked (and by what) or ready to start.
 disable-model-invocation: true
 argument-hint: "[change-name]"
+model: haiku
 ---
 
 # Status board

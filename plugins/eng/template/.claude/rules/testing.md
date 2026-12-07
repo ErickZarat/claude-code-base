@@ -1,6 +1,6 @@
 # Testing — TDD is mandatory
 
-## Red → Green → Refactor (follow the `tdd` skill)
+## Red → Green → Refactor (details: `/eng:tdd`)
 - Production code is written ONLY to make a failing test pass. No test first, no code.
 - RED: write the smallest test for the next behaviour, run it, and show that it fails for the expected reason
   (an assertion failure, not a compile error or typo).
