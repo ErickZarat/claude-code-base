@@ -63,3 +63,27 @@ def test_planner_uses_the_openspec_cli_and_the_graph():
     assert "openspec instructions" in text and "openspec status" in text
     assert "graphify" in text
     assert frontmatter(PLANNER)["model"] in ("sonnet", "haiku")  # opus only per call
+
+
+# --- v4.2: model per kind of work — sonnet by default, opus to plan, haiku to read ------------------
+
+def test_template_sessions_default_to_sonnet():
+    import json
+    settings = json.loads((PLUGIN / "template/.claude/settings.json").read_text())
+    assert settings["model"] == "sonnet"
+
+
+def test_reader_agent_reads_on_haiku_and_cannot_edit():
+    meta = frontmatter(PLUGIN / "agents/reader.md")
+    assert meta["model"] == "haiku"
+    tools = {tool.strip() for tool in meta["tools"].split(",")}
+    assert not tools & {"Write", "Edit", "NotebookEdit"}
+
+
+def test_workflow_rule_sends_broad_reading_to_the_reader():
+    rule = (PLUGIN / "template/.claude/rules/workflow.md").read_text()
+    assert "reader" in rule and "haiku" in rule
+
+
+def test_router_answers_code_questions_with_the_reader():
+    assert re.search(r"`reader` agent.*haiku", ROUTER.read_text())

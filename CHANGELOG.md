@@ -3,6 +3,17 @@
 All notable changes to the `eng-standards` plugin. Versions follow semver; the version lives in
 `plugins/eng-standards/.claude-plugin/plugin.json`.
 
+## [4.2.0] — 2026-12-07
+### Changed — the right model for each kind of work
+- Template `.claude/settings.json` sets `"model": "sonnet"`: sessions code on sonnet. `/eng:setup` offers to add it to
+  an existing `settings.json` and warns against `CLAUDE_CODE_SUBAGENT_MODEL` (it overrides every agent's model).
+- New `reader` agent (haiku, read-only): finds and summarizes code, files, logs and docs, graph first, in ~30 lines.
+- Workflow rule *Models and tokens*: sonnet sessions, opus only for plans and proposals (`planner`), reading more than
+  ~3 files → `reader` or graphify; the main session reads only files it will edit.
+- Router: "how / why / where" questions go to the `reader` on haiku.
+### Migration
+- Re-run `/eng:setup` (new rule section; accept the `model` line). Add `"model": "sonnet"` to `~/.claude/settings.json`.
+
 ## [4.1.0] — 2026-11-17
 ### Added — router and planner
 - `router` skill (model-invocable): a plain message is matched to one route (eng, OpenSpec, pstack, ponytail,

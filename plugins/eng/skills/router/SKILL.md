@@ -21,7 +21,7 @@ with the 2–3 candidate rows; never guess.
 | a review of a PR / branch | `/eng:review [PR#]` — **confirm first** (runs reviewer agents) | main + reviewer agents |
 | one review pass without the loop | `/eng:review-once [PR#]` — **confirm first** | main + reviewer agents |
 | who is doing what / what's blocked | `/eng:status` | subagent, model haiku |
-| to understand code: how, why, where | `graphify query "<question>"`, `/pstack:how`, `/pstack:why` | subagent, model haiku |
+| to understand code: how, why, where | `reader` agent (haiku) with `graphify query "<question>"`; deeper explanation → `/pstack:how`, `/pstack:why` | `reader` agent, model haiku |
 | less code / "is this over-engineered" | `/ponytail-review` (diff) or `/ponytail-audit` (repo) | main session |
 | an architecture decision recorded | `decision` skill — on opus, **ask first** | main session |
 | a plan without OpenSpec | `plan-change` skill — via the `planner` agent, `mode: task-plan`, **model opus** | planner subagent (opus) |
@@ -36,7 +36,8 @@ with the 2–3 candidate rows; never guess.
   long output into the conversation.
 - **Plans and proposals always go to the `planner` on opus** — no need to ask. **Ask before any other opus use**
   ("This looks like a design decision — use Opus? It costs more.").
-- Session on opus and the route is ordinary implementation → suggest `/model sonnet` once.
+- Session on opus and the route is ordinary implementation → suggest `/model sonnet` once (projects set up by eng
+  default to sonnet in `.claude/settings.json`).
 
 ## Never
 - Merge, push to the default branch, close issues or delete anything because of a routed request.

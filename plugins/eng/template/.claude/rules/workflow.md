@@ -23,6 +23,10 @@
 - If a hook, permission rule or guard blocks an action, never reword or obfuscate to get around it.
   Fix what it flagged, or stop and tell the user. Same error twice in a row → stop and ask.
 
+## Models and tokens
+- Sessions run on sonnet. Opus only for plans and proposals (the `planner` agent, launched on opus); never switch the session to opus to code.
+- Reading or searching more than ~3 files, logs or docs → the `reader` agent (haiku) or graphify; the main session reads only files it will edit.
+
 ## Companion plugins (ponytail, pstack)
 - ponytail decides how little code to write; pstack (`/pstack:how`, `why`, `poteto-mode`, `unslop` …) is for debugging and explaining.
 - Where they disagree with these rules, these rules win: TDD for every behaviour, not only non-trivial logic; ports for
