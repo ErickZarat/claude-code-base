@@ -3,6 +3,21 @@
 All notable changes to the `eng-standards` plugin. Versions follow semver; the version lives in
 `plugins/eng-standards/.claude-plugin/plugin.json`.
 
+## [4.4.0] — 2026-12-08
+### Changed — OpenSpec artifacts are read-only during a ticket
+- `/eng:task` *When the spec has a gap*: the change's proposal, design, specs and tasks are never edited by hand in a
+  ticket. Technical choice → `/eng:decision` record linked from the PR; product/scope question → stop, ask, *Pending
+  decisions*; spec wrong or incomplete → `planner` on opus in the new `mode: amend` (edits through `openspec
+  instructions`, runs `spec_lint`, shows the diff) and, once approved, its own `docs(spec):` commit in the same PR.
+  New tasks are listed for `/eng:epic`, never written into `tasks.md`.
+- `decision` links records from the PR body during ticket work; `/eng:spec --before-archive` links the change's
+  records into `design.md` in one commit.
+- Router: "the spec is wrong / missing a scenario" → planner amend. PR template: new *Decisions* section.
+### Fixed
+- `planner` proposal mode called `spec_lint.py` without `--change`.
+### Migration
+- Re-run `/eng:setup` for the PR template's *Decisions* section.
+
 ## [4.3.0] — 2026-12-07
 ### Changed — fewer tokens per request
 - Skills pin a cheaper model: `decision`, `spec`, `epic`, `retro` → sonnet; `status` → haiku. The router no longer

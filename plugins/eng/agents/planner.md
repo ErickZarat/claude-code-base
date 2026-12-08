@@ -1,6 +1,6 @@
 ---
 name: planner
-description: Writes plans — an OpenSpec change proposal (all artifacts) or a ticket's implementation plan — from the real code. Launched with model opus by the router and /eng:task.
+description: Writes plans — an OpenSpec proposal, an amendment to a change mid-ticket, or a ticket's implementation plan — from the real code. Launched with model opus by the router and /eng:task.
 tools: Read, Grep, Glob, Bash, Write, Edit
 model: sonnet
 ---
@@ -23,7 +23,18 @@ When `graphify-out/graph.json` exists, use `graphify query "<behaviour>"`, `grap
 3. The proposal and design name the **affected code and its callers** (from the graph), the ports involved, the
    non-functional requirements and any contract change. Tasks follow the `[eng]` rules: sections ≤ ~600 changed lines,
    sizes, `after:` dependencies.
-4. Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/spec_lint.py" openspec/changes/<name>` and fix every error.
+4. Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/spec_lint.py" --change openspec/changes/<name>` and fix every error.
+
+## Mode `amend` — fix a gap in an existing change, mid-ticket
+1. Read the gap the caller describes and the affected artifacts of `openspec/changes/<change>`.
+2. For each artifact that must change (proposal, specs, design — in that order), get
+   `openspec instructions <artifact-id> --change "<change>" --json` and edit the file within its `template`,
+   `context` and `rules`. Change only what the gap needs; keep requirement and scenario names stable unless one is
+   wrong (renaming breaks `spec:` markers — list any renamed scenario).
+3. This mode never edits `tasks.md` — parallel ticket PRs would conflict on it. New or changed tasks go under
+   *Open questions* as "add task: …" for the user to add with `/eng:epic` after merge.
+4. Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/spec_lint.py" --change openspec/changes/<change>` and fix every error.
+5. Return the `git diff` of the artifacts for the user's approval. Don't commit — the caller commits after approval.
 
 ## Mode `task-plan` — one ticket
 Write the plan described in `/eng:task` step 3b (files, code to reuse, ports, behaviours as tests in TDD order, NFR
@@ -31,7 +42,7 @@ targets, out of scope, callers affected, known traps, size, open questions) to `
 
 ## Output to the caller — short
 ```
-Mode: proposal | task-plan     Wrote: <paths>
+Mode: proposal | amend | task-plan     Wrote: <paths>
 Decisions I made: <one line each>
 Open questions for the user: <numbered, or "none">
 Lint: <spec_lint summary, proposal mode>

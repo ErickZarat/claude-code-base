@@ -15,4 +15,6 @@ an architecture change, or reversing an earlier decision. Not for obvious or eas
    the main trade-off), **Decision** (one or two sentences), **Consequences** (what gets easier/harder; what would
    make us revisit). Facts only — no invented numbers.
 3. Status stays `Proposed` until the user agrees; then set `Accepted`.
-4. Link it from the change's `design.md` (and the PR body if one exists). `decisions.py list` shows all records.
+4. Link it from the PR body (*Decisions* line). During ticket work never edit the change's `design.md` — parallel PRs
+   would conflict; `/eng:spec --before-archive` links every record of the change into `design.md` in one commit.
+   Outside a ticket (no open PR for the change), link it from `design.md` directly. `decisions.py list` shows all records.

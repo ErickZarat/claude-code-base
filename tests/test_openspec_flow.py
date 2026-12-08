@@ -1,0 +1,53 @@
+"""Guards how ticket work treats OpenSpec: change artifacts are read-only; gaps go through the planner's amend mode."""
+
+from pathlib import Path
+
+PLUGIN = Path(__file__).resolve().parents[1] / "plugins/eng"
+TASK = (PLUGIN / "skills/task/SKILL.md").read_text()
+PLANNER = (PLUGIN / "agents/planner.md").read_text()
+DECISION = (PLUGIN / "skills/decision/SKILL.md").read_text()
+SPEC = (PLUGIN / "skills/spec/SKILL.md").read_text()
+ROUTER = (PLUGIN / "skills/router/SKILL.md").read_text()
+
+
+def section(text: str, heading: str) -> str:
+    return text.split(heading, 1)[1].split("\n## ", 1)[0]
+
+
+def test_change_artifacts_are_read_only_during_a_ticket():
+    rule = section(TASK, "## When the spec has a gap")
+    assert "read-only" in rule
+    for artifact in ("proposal.md", "design.md", "specs/", "tasks.md"):
+        assert artifact in rule
+
+
+def test_gaps_are_classified_and_never_guessed():
+    rule = section(TASK, "## When the spec has a gap")
+    assert "/eng:decision" in rule                      # technical choice → ADR
+    assert "Pending decisions" in rule and "stop" in rule.lower()  # product/scope → ask
+    assert "mode: amend" in rule                         # spec wrong → planner amend
+
+
+def test_amend_is_its_own_commit_in_the_ticket_pr_and_never_touches_tasks():
+    rule = section(TASK, "## When the spec has a gap")
+    assert "own commit" in rule and "same PR" in rule
+    amend = section(PLANNER, "## Mode `amend`")
+    assert "openspec instructions" in amend and "spec_lint" in amend
+    assert "diff" in amend and "approv" in amend
+    assert "never edits `tasks.md`" in amend
+
+
+def test_decision_records_are_linked_from_the_pr_not_design_md_during_a_ticket():
+    assert "Link it from the change's `design.md`" not in DECISION
+    assert "PR body" in DECISION
+    assert "--before-archive" in DECISION
+
+
+def test_before_archive_links_the_change_decisions_into_design():
+    archive = section(SPEC, "## `--before-archive`")
+    assert "decisions.py" in archive and "design.md" in archive
+
+
+def test_router_sends_spec_gaps_to_the_planner_amend_mode():
+    row = next(line for line in ROUTER.splitlines() if "mode: amend" in line)
+    assert "opus" in row

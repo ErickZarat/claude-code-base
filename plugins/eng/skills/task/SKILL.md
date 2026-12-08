@@ -86,9 +86,24 @@ ports for anything external (`interface-first-design`, `${CLAUDE_PLUGIN_ROOT}/sk
 contract changes (.proto/OpenAPI/events) stay backwards compatible unless the spec says otherwise.
 Do **not** edit `tasks.md` in a task PR (parallel PRs would conflict on it): the merged PR closes the ticket, and
 `/eng:epic` / `/eng:status` tick closed tasks in one commit.
-A question only a person can answer (product rule, naming, scope) → don't guess: record it as a pending decision.
+A question only a person can answer (product rule, naming, scope) → don't guess: see *When the spec has a gap*.
 After each task's commit run the light `self-check` (gates, mutation tests on touched files, a quick look at the
 task's diff) and fold fixes into that task's commit or the next one.
+
+## When the spec has a gap (any step)
+The change's artifacts — `proposal.md`, `design.md`, `specs/`, `tasks.md` — are **read-only** while you work a ticket.
+Never fix them by hand. When something is missing or wrong, classify it and act:
+- **Technical choice that doesn't change specified behaviour** (library, pattern, data structure): record it with
+  `/eng:decision` (follow `${CLAUDE_PLUGIN_ROOT}/skills/decision/SKILL.md`, `--change <change>`), link it from the PR
+  body, carry on.
+- **Product or scope question** (business rule, what's included, naming the user sees): **stop**, ask the user, and
+  list it under *Pending decisions*. Never guess. Work that doesn't depend on the answer may continue.
+- **The spec is wrong or incomplete** (missing scenario, a requirement that can't be met, a design that doesn't
+  work): **stop** and offer to amend the change. On yes, launch the `planner` with **model opus**, `mode: amend`,
+  the change name and the gap in the user's words. It updates the artifacts through `openspec instructions`, runs
+  `spec_lint` and shows you the diff; once the user approves, commit it as its **own commit** in the **same PR**:
+  `<tag> docs(spec): <what changed>` — spec and code never in one commit. New tasks it finds are not written into
+  `tasks.md`: list them under *Pending decisions* so the user adds them with `/eng:epic` after merge.
 
 ## 5. Definition of done (PR size + fresh-eyes pre-review, once per PR)
 Run the `dod` skill — gates, the PR size check (split if over budget) and, once for the whole PR, the `pre-reviewer`

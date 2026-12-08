@@ -34,4 +34,6 @@ Change = the argument, or the only folder in `openspec/changes/` other than `arc
 2. `python3 $S/trace.py --change openspec/changes/<change> --fail-untested` — every scenario has a test. Report
    stale markers too.
 3. `python3 $S/spec_lint.py --change openspec/changes/<change>` — no ERROR.
-4. All green → suggest `/opsx:verify` (if enabled) then `/opsx:archive`. Anything missing → list it; do not archive.
+4. Decision records of this change (`python3 $S/decisions.py list`, those made with `--change <change>`) are linked
+   from `design.md` (a *Decisions* list) — add missing links and commit with the ticked `tasks.md`.
+5. All green → suggest `/opsx:verify` (if enabled) then `/opsx:archive`. Anything missing → list it; do not archive.

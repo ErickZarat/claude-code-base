@@ -6,6 +6,7 @@ one reviewed PR, and every merge traceable to its GitHub issue.** Works with or 
 
 - [Quickstart](#quickstart)
 - [Just say it: the router](#just-say-it-the-router)
+- [OpenSpec while working a ticket](#openspec-while-working-a-ticket)
 - [Commands at a glance](#commands-at-a-glance)
 - [Daily workflow](#daily-workflow)
 - [Ticket tracking](#ticket-tracking)
@@ -89,6 +90,18 @@ workflow rule sends any reading of more than ~3 files to the `reader` agent (hai
 Reviews, ticket sync and anything that creates GitHub issues are confirmed before they run; the router never merges,
 pushes to the default branch or chains routes on its own. Plan on opus, build on sonnet: the plan is where a better
 model pays for itself.
+
+## OpenSpec while working a ticket
+
+`/eng:task` plays the role of `/opsx:apply`, one ticket (one `## N.` section) at a time: apply works the whole change
+in one session and ticks `tasks.md`, which would collide with parallel ticket PRs. During a ticket the change's
+artifacts (`proposal.md`, `design.md`, `specs/`, `tasks.md`) are **read-only**. A gap found mid-ticket is classified:
+
+| Gap | What happens |
+|---|---|
+| Technical choice, behaviour unchanged | `/eng:decision` record, linked from the PR's *Decisions*; `/eng:spec --before-archive` links it into `design.md` |
+| Product or scope question | stop, ask, list under *Pending decisions* — never guessed |
+| Spec wrong or incomplete | stop and offer an amendment: the `planner` (opus, `mode: amend`) edits proposal/specs/design through `openspec instructions`, runs `spec_lint`, shows the diff; once you approve it lands as its **own `docs(spec):` commit in the same PR**. New tasks are listed for `/eng:epic` after merge, never written into `tasks.md` |
 
 ## Commands at a glance
 

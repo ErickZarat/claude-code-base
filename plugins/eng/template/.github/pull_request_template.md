@@ -25,6 +25,10 @@ Closes #
 <!-- What this PR deliberately leaves to later tasks: "- <item> → task <key>". "None" if nothing. -->
 None
 
+## Decisions
+<!-- Decision records made in this PR (docs/decisions/NNNN-…md) and spec amendments (own `docs(spec):` commit). "None" if none. -->
+None
+
 ## Pending decisions
 <!-- Open questions that need someone's decision. Add "- [ ] question (who)"; check it with the answer when decided.
      Leave "None" if there are none. The PR cannot be marked ready while any is unchecked. -->
