@@ -58,9 +58,15 @@ No `github.json` lists this issue → no proposal needed:
   `SYNC block --issue <n> --by <other>` — recorded on GitHub only; never edit `tasks.md` for it. Then wait or stack.
 
 ## 3b. Plan this ticket (before the first test — 10–15 lines, shown to the user)
-Most review MAJORs are design problems that are cheap to avoid here. Launch the **`planner`** agent with
-**model opus**, `mode: task-plan`, the ticket body and branch; it writes `.reviews/<branch>/plan.md`. Show the plan,
-then implement it here on the session's model (plan on opus, build on sonnet). The plan covers:
+Most review MAJORs are design problems that are cheap to avoid here. **Resume:** if `.reviews/<branch>/plan.md`
+already exists (e.g. after `/clear`), show it and go to step 4. Otherwise, who plans depends on the ticket:
+- **Section ticket estimated at ~250 changed lines or more** (size M+; `spec_lint` prints the estimate): launch the
+  **`planner`** agent with **model opus**, `mode: task-plan`, the ticket body and branch; it writes
+  `.reviews/<branch>/plan.md`.
+- **Lite path (bug or small fix), follow-up, or section under ~250 lines:** write the plan yourself here, on the
+  session's model (sonnet), to `.reviews/<branch>/plan.md` — a short plan doesn't need an opus subagent.
+Show the plan. When it came from the planner, suggest `/clear` before implementing: `/eng:task <#>` resumes from the
+plan file, so the planning conversation isn't re-sent with every implementation turn. The plan covers:
 - With a graph (`graphify-out/`): `graphify query "<behaviour>"` for related code, `graphify explain "<Symbol>"`
   for what you'll change, `graphify affected "<Symbol>"` for its callers — instead of grepping and reading files.
 - **Files** to touch, and the **existing code to reuse** (`path:Symbol` — ponytail ladder: in the codebase → stdlib → installed dependency) — plus the matching

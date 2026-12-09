@@ -77,7 +77,8 @@ where it went (`→ /eng:task (main session)`), and runs it. Ambiguous → it as
 
 | Kind of work | Where it runs | Model |
 |---|---|---|
-| New feature → OpenSpec proposal; a ticket's implementation plan | `planner` agent | **opus** (always, no question) |
+| New feature → OpenSpec proposal; plan for a section ticket of ~250+ lines (M+) | `planner` agent | **opus** (always, no question) |
+| Plan for a bug, a follow-up or a small section | main session | sonnet |
 | Implementing, fixing bugs, DoD, spec checks | main session | your session's model (sonnet recommended) |
 | Reviews | main + reviewer agents | sonnet (opus with `--depth thorough`) |
 | Status board, "how/why/where is…" questions, reading many files | `reader` agent / subagent | haiku |

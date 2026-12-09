@@ -16,7 +16,7 @@ with the 2–3 candidate rows; never guess.
 | to check or tighten a proposal / specs | `/eng:spec` | main session |
 | "the spec is wrong / missing a scenario" mid-ticket | `planner` agent, `mode: amend`, **model opus** → diff → user approves → own commit in the ticket PR (see `/eng:task`) | planner subagent (opus) |
 | tickets on GitHub for a change | `/eng:epic` — **confirm first** (creates issues) | main session |
-| to work on the next / a given ticket | `/eng:task next` or `/eng:task <#>` (its plan step runs the `planner` on opus) | main session |
+| to work on the next / a given ticket | `/eng:task next` or `/eng:task <#>` (its plan step runs the `planner` on opus for M+ sections, sonnet in-session otherwise) | main session |
 | to fix a bug | `/eng:task new "<title>" --bug`; hard to reproduce → `/pstack:poteto-mode` | main session |
 | to know if a change is done | `/eng:dod` | main session |
 | a review of a PR / branch | `/eng:review [PR#]` — **confirm first** (runs reviewer agents) | main + reviewer agents |

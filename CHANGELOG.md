@@ -3,6 +3,14 @@
 All notable changes to the `eng-standards` plugin. Versions follow semver; the version lives in
 `plugins/eng-standards/.claude-plugin/plugin.json`.
 
+## [4.6.0] — 2026-12-09
+### Changed — opus plans only where they pay off
+- `/eng:task` step 3b: the `planner` runs on opus only for section tickets estimated at ~250+ changed lines (M+).
+  Bugs (lite path), follow-ups and small sections are planned in the session on sonnet. Every plan is written to
+  `.reviews/<branch>/plan.md`.
+- After an opus plan, `/eng:task` suggests `/clear` before implementing; `/eng:task <#>` resumes from the plan file.
+- Router and README reflect the threshold.
+
 ## [4.5.0] — 2026-12-09
 ### Fixed — follow-up issues were invisible to `/eng:task next`, `/eng:status` and archiving
 - New `github_sync.py followup`: opens the deferred-findings issue with labels `follow-up` + `change:<change>`, the

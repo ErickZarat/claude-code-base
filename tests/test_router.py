@@ -139,3 +139,32 @@ def test_workflow_rule_is_condensed_without_losing_rules():
     missing = [phrase for phrase in WORKFLOW_ESSENTIALS if phrase not in rule]
     assert missing == []
     assert len(rule.split()) < 580  # was 654 words (counted the same way) before v4.3
+
+
+# --- v4.6: opus plans only where they pay off; fresh context after planning ----------------------
+
+def plan_step() -> str:
+    return TASK.read_text().split("## 3b.")[1].split("## 4.")[0]
+
+
+def test_opus_planner_only_for_medium_or_larger_section_tickets():
+    step = plan_step()
+    assert "~250" in step and "opus" in step
+    for small_work in ("lite path", "follow-up", "under ~250"):
+        assert small_work in step.lower()
+    assert "sonnet" in step
+
+
+def test_every_ticket_plan_is_written_to_plan_md():
+    assert plan_step().count(".reviews/<branch>/plan.md") >= 2
+
+
+def test_task_suggests_clear_after_the_plan_and_resumes_from_it():
+    task = TASK.read_text()
+    assert task.count("/clear") >= 3
+    assert "resume" in plan_step().lower()
+
+
+def test_router_mentions_when_ticket_plans_use_opus():
+    row = next(line for line in ROUTER.read_text().splitlines() if "/eng:task next" in line)
+    assert "M+" in row
