@@ -86,7 +86,11 @@ Re-review rounds (the loop below) run only when the user passes `--max-rounds N`
    line and the proposed fix — plus the **Coverage** section. Never summarise as "found some issues".
 2. Ask one question (use the AskUserQuestion tool when available; otherwise ask in text) and **end your turn**:
    - **Fix required, ticket the minors** (recommended) — every BLK and MAJ, answer every Q; MIN and S go to ONE
-     follow-up issue (`gh issue create` listing their IDs and rows, linked from the PR) and become `DEFERRED → #<n>`
+     follow-up issue, tracked with the change: write their IDs and ledger rows to a file, then
+     `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/github_sync.py" followup --change openspec/changes/<change> --title
+     "Deferred findings from PR #<pr>" --body-file <file> --pr <pr>` (labels `follow-up` + `change:<change>`, milestone,
+     recorded in github.json — so `/eng:task next`, `/eng:status` and the archive gate see it). No change (lite path)
+     → `gh issue create --label follow-up`. Link it from the PR; the rows become `DEFERRED → #<n>`
    - **Fix required + minors** — also every MIN; S only if trivial (minor-fix rule below)
    - **Choose** — the user lists IDs to fix, and may decline others with a reason
    - **Stop here** — leave the ledger as is; report what is still open

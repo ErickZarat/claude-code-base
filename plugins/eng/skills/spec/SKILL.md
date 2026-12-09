@@ -34,6 +34,11 @@ Change = the argument, or the only folder in `openspec/changes/` other than `arc
 2. `python3 $S/trace.py --change openspec/changes/<change> --fail-untested` — every scenario has a test. Report
    stale markers too.
 3. `python3 $S/spec_lint.py --change openspec/changes/<change>` — no ERROR.
-4. Decision records of this change (`python3 $S/decisions.py list`, those made with `--change <change>`) are linked
+4. Follow-ups: `SYNC followups --change openspec/changes/<change> --fail-open`. Each open one needs an outcome
+   before archiving — **fixed** (a merged PR closes it), **moved** to another change
+   (`SYNC followup --change openspec/changes/<other> --register <n>`, then remove this change's label), or
+   **accepted** as won't-fix (close it with a comment giving the reason). List them with the user; don't archive
+   while any is open.
+5. Decision records of this change (`python3 $S/decisions.py list`, those made with `--change <change>`) are linked
    from `design.md` (a *Decisions* list) — add missing links and commit with the ticked `tasks.md`.
-5. All green → suggest `/opsx:verify` (if enabled) then `/opsx:archive`. Anything missing → list it; do not archive.
+6. All green → suggest `/opsx:verify` (if enabled) then `/opsx:archive`. Anything missing → list it; do not archive.

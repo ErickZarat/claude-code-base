@@ -7,6 +7,7 @@ one reviewed PR, and every merge traceable to its GitHub issue.** Works with or 
 - [Quickstart](#quickstart)
 - [Just say it: the router](#just-say-it-the-router)
 - [OpenSpec while working a ticket](#openspec-while-working-a-ticket)
+- [Follow-ups (deferred review findings)](#follow-ups-deferred-review-findings)
 - [Commands at a glance](#commands-at-a-glance)
 - [Daily workflow](#daily-workflow)
 - [Ticket tracking](#ticket-tracking)
@@ -102,6 +103,20 @@ artifacts (`proposal.md`, `design.md`, `specs/`, `tasks.md`) are **read-only**. 
 | Technical choice, behaviour unchanged | `/eng:decision` record, linked from the PR's *Decisions*; `/eng:spec --before-archive` links it into `design.md` |
 | Product or scope question | stop, ask, list under *Pending decisions* — never guessed |
 | Spec wrong or incomplete | stop and offer an amendment: the `planner` (opus, `mode: amend`) edits proposal/specs/design through `openspec instructions`, runs `spec_lint`, shows the diff; once you approve it lands as its **own `docs(spec):` commit in the same PR**. New tasks are listed for `/eng:epic` after merge, never written into `tasks.md` |
+
+## Follow-ups (deferred review findings)
+
+At the review checkpoint, "fix required, ticket the minors" opens **one follow-up issue per PR** with
+`github_sync.py followup`: labels `follow-up` + `change:<change>`, the change's milestone, and an entry under
+`followups` in `github.json` (never in `tasks.md` or the section numbering). From then on:
+
+- `/eng:task next` returns an open follow-up when no section is ready (sections first).
+- `/eng:status` lists follow-ups as `F` rows.
+- `/eng:spec --before-archive` refuses to archive while any is open: each is **fixed**, **moved** to another change,
+  or **accepted** as won't-fix with a reason.
+
+A follow-up is found if it is labelled on GitHub *or* recorded in `github.json`. Adopt issues created by hand with
+`python3 <plugin>/scripts/github_sync.py followup --change openspec/changes/<change> --register <n>`.
 
 ## Commands at a glance
 

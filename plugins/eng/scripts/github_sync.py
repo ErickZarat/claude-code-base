@@ -64,6 +64,9 @@ LABELS = {
     "epic": ("5319e7", "OpenSpec change tracked as an epic"),
     "task": ("0e8a16", "Task from an OpenSpec change"),
 }
+FOLLOWUP_LABEL = "follow-up"
+FOLLOWUP_LABEL_COLOR = "fbca04"
+FOLLOWUP_KEY = "F"  # status rows for follow-ups: they have no tasks.md key
 
 
 # --- Domain ----------------------------------------------------------------------------------
@@ -172,6 +175,8 @@ class GitHubClient(Protocol):
     def assignees(self, number: int) -> list[str]: ...
     def add_assignee(self, number: int, login: str) -> None: ...
     def current_login(self) -> str: ...
+    def list_open_issues(self, labels: list[str]) -> list[dict]: ...  # {"number", "title"}, having ALL labels
+    def add_labels(self, number: int, labels: list[str]) -> None: ...
 
 
 def run_command(command: list[str]) -> str:
@@ -279,6 +284,15 @@ class GhCliClient:
 
     def current_login(self) -> str:
         return json.loads(self.run(["gh", "api", "user"]))["login"]
+
+    def list_open_issues(self, labels: list[str]) -> list[dict]:
+        command = ["gh", "issue", "list", "-R", self.repo, "--state", "open", "--json", "number,title", "--limit", "200"]
+        for label in labels:
+            command += ["--label", label]
+        return sorted(json.loads(self.run(command)), key=lambda issue: issue["number"])
+
+    def add_labels(self, number: int, labels: list[str]) -> None:
+        self.run(["gh", "issue", "edit", str(number), "-R", self.repo, "--add-label", ",".join(labels)])
 
     def issue_type_and_labels(self, number: int) -> tuple[str | None, list[str]]:
         issue = self._issue(number)
@@ -580,9 +594,56 @@ def sync_change(change_dir: Path, client: GitHubClient, repo: str, group_by: str
     tasks_file.write_text("\n".join(lines) + "\n")
     mapping = {"repo": repo, "tracking": tracking, "milestone": report.milestone_number if use_milestone else None,
                "epic": report.epic_number if use_epic else None, "group_by": group_by,
-               "items": {item.key: item.issue_number for item in items if item.issue_number}}
+               "items": {item.key: item.issue_number for item in items if item.issue_number},
+               "followups": load_mapping(change_dir).get("followups", [])}
     (change_dir / MAPPING_FILE_NAME).write_text(json.dumps(mapping, indent=2) + "\n")
     return report
+
+
+# --- Follow-ups: deferred review findings, tracked with their change but outside tasks.md -------------
+
+def change_label_for(change_dir: Path) -> str:
+    return f"change:{change_dir.name}"
+
+
+def _record_followup(change_dir: Path, number: int) -> None:
+    mapping = load_mapping(change_dir)
+    followups = mapping.setdefault("followups", [])
+    if number not in followups:
+        followups.append(number)
+    (change_dir / MAPPING_FILE_NAME).write_text(json.dumps(mapping, indent=2) + "\n")
+
+
+def _ensure_followup_labels(change_dir: Path, client: GitHubClient) -> list[str]:
+    client.ensure_label(FOLLOWUP_LABEL, FOLLOWUP_LABEL_COLOR, "Deferred review findings, tracked with their change")
+    client.ensure_label(change_label_for(change_dir), CHANGE_LABEL_COLOR, f"OpenSpec change {change_dir.name}")
+    return [FOLLOWUP_LABEL, change_label_for(change_dir)]
+
+
+def create_followup(change_dir: Path, client: GitHubClient, title: str, body: str, pr: int | None = None) -> int:
+    """Open a follow-up issue for the change (labels + milestone) and record it in github.json under `followups`.
+    Never touches tasks.md or the task/section numbering."""
+    labels = _ensure_followup_labels(change_dir, client)
+    origin = f"Deferred from PR #{pr}.\n\n" if pr else ""
+    created = client.create_issue(title, f"{origin}{body}\n\nChange: `{relative_change_path(change_dir)}`",
+                                  labels, load_mapping(change_dir).get("milestone"))
+    _record_followup(change_dir, created.number)
+    return created.number
+
+
+def register_followup(change_dir: Path, client: GitHubClient, number: int) -> None:
+    """Adopt an issue created by hand: add the labels and record it."""
+    client.add_labels(number, _ensure_followup_labels(change_dir, client))
+    _record_followup(change_dir, number)
+
+
+def open_followups(change_dir: Path, client: GitHubClient) -> list[dict]:
+    """Open follow-ups of the change: labelled on GitHub, or recorded in github.json — either is enough."""
+    labelled = {issue["number"]: issue for issue in client.list_open_issues([FOLLOWUP_LABEL, change_label_for(change_dir)])}
+    for number in load_mapping(change_dir).get("followups", []):
+        if number not in labelled and client.is_issue_open(number):
+            labelled[number] = {"number": number, "title": f"follow-up #{number}"}
+    return [labelled[number] for number in sorted(labelled)]
 
 
 def _items_with_numbers(change_dir: Path) -> list[WorkItem]:
@@ -641,7 +702,18 @@ def next_task(change_dir: Path, client: GitHubClient) -> int | None:
             mine.append(number)
         elif not assigned:
             unclaimed.append(number)
-    return (mine or unclaimed or [None])[0]
+    # Follow-ups come after every ready section: they are deferred work, picked when nothing planned is ready.
+    unclaimed_followups = []
+    for followup in open_followups(change_dir, client):
+        number = followup["number"]
+        if has_tag_for(number, open_pr_titles):
+            continue
+        assigned = client.assignees(number)
+        if me in assigned:
+            mine.append(number)
+        elif not assigned:
+            unclaimed_followups.append(number)
+    return (mine or unclaimed or unclaimed_followups or [None])[0]
 
 
 def status(change_dir: Path, client: GitHubClient) -> list[StatusRow]:
@@ -671,6 +743,13 @@ def status(change_dir: Path, client: GitHubClient) -> list[StatusRow]:
             row.waiting_for = _unfinished_dependencies(item, items_by_key, client)
             row.state = "blocked" if row.waiting_for else "ready"
         rows.append(row)
+    for followup in open_followups(change_dir, client):
+        number = followup["number"]
+        pull = next((pull for pull in pulls if has_tag_for(number, pull["title"])), None)
+        assigned = client.assignees(number)
+        state = "in review" if pull and not pull["draft"] else "in progress" if (pull or assigned) else "ready"
+        rows.append(StatusRow(FOLLOWUP_KEY, followup["title"], number, state,
+                              pull["author"] if pull else ", ".join(assigned), pull["number"] if pull else None))
     return rows
 
 
@@ -704,6 +783,17 @@ def main() -> int:
     block_parser.add_argument("--issue", type=int, required=True)
     block_parser.add_argument("--by", type=int, required=True)
     block_parser.add_argument("--repo")
+    followup_parser = commands.add_parser("followup", help="open a follow-up issue for deferred findings, or adopt one")
+    followup_parser.add_argument("--change", required=True)
+    followup_parser.add_argument("--title")
+    followup_parser.add_argument("--body-file", help="issue body (e.g. the deferred ledger rows)")
+    followup_parser.add_argument("--pr", type=int, help="PR the findings were deferred from")
+    followup_parser.add_argument("--register", type=int, help="adopt an existing issue as a follow-up instead")
+    followup_parser.add_argument("--repo")
+    followups_parser = commands.add_parser("followups", help="list open follow-ups of the change")
+    followups_parser.add_argument("--change", required=True)
+    followups_parser.add_argument("--fail-open", action="store_true", help="exit 1 if any is open (archive gate)")
+    followups_parser.add_argument("--repo")
     tag_parser = commands.add_parser("tag", help="print the tag for an issue, e.g. [BUG-10]")
     branch_parser = commands.add_parser("branch")
     title_parser = commands.add_parser("title")
@@ -757,6 +847,24 @@ def main() -> int:
                   f"{sum(row.state in ('in progress', 'in review') for row in rows)} · blocked: "
                   f"{sum(row.state == 'blocked' for row in rows)} · done: {sum(row.state == 'done' for row in rows)}/{len(rows)}")
             return 0
+        if arguments.command == "followup":
+            if arguments.register:
+                register_followup(change_dir, client, arguments.register)
+                print(f"#{arguments.register} registered as a follow-up of {change_dir.name}")
+                return 0
+            if not arguments.title:
+                print("error: --title is required (or --register <issue>)", file=sys.stderr)
+                return 2
+            body = Path(arguments.body_file).read_text() if arguments.body_file else ""
+            number = create_followup(change_dir, client, arguments.title, body, arguments.pr)
+            print(f"https://github.com/{repo}/issues/{number}")
+            return 0
+        if arguments.command == "followups":
+            followups = open_followups(change_dir, client)
+            for followup in followups:
+                print(f"#{followup['number']} {followup['title']}")
+            print(f"{len(followups)} open follow-up(s)")
+            return 1 if arguments.fail_open and followups else 0
         if arguments.command == "next":
             number = next_task(change_dir, client)
             print(number if number else "none")

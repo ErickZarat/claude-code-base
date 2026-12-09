@@ -51,3 +51,30 @@ def test_before_archive_links_the_change_decisions_into_design():
 def test_router_sends_spec_gaps_to_the_planner_amend_mode():
     row = next(line for line in ROUTER.splitlines() if "mode: amend" in line)
     assert "opus" in row
+
+
+# --- v4.5: follow-ups stay tracked with their change --------------------------------------------
+
+REVIEW = (PLUGIN / "skills/review/SKILL.md").read_text()
+STATUS = (PLUGIN / "skills/status/SKILL.md").read_text()
+
+
+def test_deferred_findings_open_a_tracked_followup_not_a_bare_issue():
+    deferral = next(line for line in REVIEW.splitlines() if "ticket the minors" in line.lower())
+    following = REVIEW[REVIEW.index(deferral):][:600]
+    assert "github_sync.py" in following and "followup" in following
+    # A bare issue only when there is no change to track it with (lite path).
+    assert "gh issue create" not in following.split("No change (lite path)")[0]
+
+
+def test_task_next_and_status_know_about_followups():
+    pick = section(TASK, "## 2. Pick the ticket")
+    assert "follow-up" in pick.lower()
+    assert "follow-up" in STATUS.lower()
+
+
+def test_archive_is_gated_on_open_followups():
+    archive = section(SPEC, "## `--before-archive`")
+    assert "followups" in archive and "--fail-open" in archive
+    for outcome in ("fixed", "moved", "accepted"):
+        assert outcome in archive.lower()

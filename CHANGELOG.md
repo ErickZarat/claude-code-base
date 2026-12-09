@@ -3,6 +3,20 @@
 All notable changes to the `eng-standards` plugin. Versions follow semver; the version lives in
 `plugins/eng-standards/.claude-plugin/plugin.json`.
 
+## [4.5.0] — 2026-12-09
+### Fixed — follow-up issues were invisible to `/eng:task next`, `/eng:status` and archiving
+- New `github_sync.py followup`: opens the deferred-findings issue with labels `follow-up` + `change:<change>`, the
+  change's milestone, and records it under `followups` in `github.json` (outside `tasks.md` and the section
+  numbering; re-sync keeps it). `--register <n>` adopts an issue created by hand.
+- `next` falls back to open follow-ups when no section is ready; `status` lists them as `F` rows. Both also find
+  follow-ups that are only labelled on GitHub.
+- New `github_sync.py followups [--fail-open]`; `/eng:spec --before-archive` blocks archiving while any is open —
+  each must be fixed, moved to another change, or accepted as won't-fix with a reason.
+- The review checkpoint's "ticket the minors" uses `followup` instead of a bare `gh issue create` (lite path still
+  creates a plain issue labelled `follow-up`).
+### Migration
+- Existing follow-ups: `github_sync.py followup --change openspec/changes/<change> --register <n>` for each.
+
 ## [4.4.0] — 2026-12-08
 ### Changed — OpenSpec artifacts are read-only during a ticket
 - `/eng:task` *When the spec has a gap*: the change's proposal, design, specs and tasks are never edited by hand in a

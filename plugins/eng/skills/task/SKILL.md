@@ -23,6 +23,9 @@ Scope is **this ticket only**. Anything else you discover goes in the PR's *Pend
 ## 2. Pick the ticket
 - Number given → use it. `next` → `SYNC next --change openspec/changes/<change>` (the active change).
   It skips tickets whose dependencies (`after:` in tasks.md) are not merged yet and prints `blocked: #x waits for #y`.
+  When no section is ready it returns an open **follow-up** of the change (deferred review findings): work it like
+  the lite path inside the change — scope is the ledger rows listed in the issue, no `tasks.md` line, PR
+  `Closes #<n>`. Issues created by hand can be adopted with `SYNC followup --change <dir> --register <n>`.
   `none` → nothing is ready: show what is blocked or in review; when everything is merged suggest
   `/eng:spec --before-archive`, then `/opsx:archive`.
 - `new "<title>" --bug|--feature` → create the ticket first: `gh issue create --title "<title>" --label bug|feature

@@ -116,6 +116,15 @@ class FakeGitHubClient:
         issue = self.issues[number]
         return issue.get("type"), issue["labels"]
 
+    def list_open_issues(self, labels):
+        return [{"number": number, "title": issue["title"]} for number, issue in sorted(self.issues.items())
+                if number not in self.closed_issue_numbers and all(label in issue["labels"] for label in labels)]
+
+    def add_labels(self, number, labels):
+        for label in labels:
+            if label not in self.issues[number]["labels"]:
+                self.issues[number]["labels"].append(label)
+
 
 @pytest.fixture
 def change_dir(tmp_path):
@@ -761,3 +770,90 @@ def test_closed_section_ticket_ticks_all_its_tasks(change_dir):
     text = (change_dir / "tasks.md").read_text()
     assert "- [x] 1.1 Add refunds table migration" in text and "- [x] 1.2 Add Refund entity" in text
     assert "- [ ] 2.1 POST /refunds endpoint" in text
+
+
+# --- v4.5: follow-up issues (deferred review findings) are tracked with their change -------------
+
+def close_all_tickets(client):
+    client.closed_issue_numbers.update(number for number, issue in client.issues.items() if "task" in issue["labels"])
+
+
+def test_followup_is_labelled_milestoned_and_recorded_in_the_mapping(change_dir):
+    client = FakeGitHubClient()
+    sync_default(change_dir, client)
+    number = github_sync.create_followup(change_dir, client, "Deferred minors from PR #19", "R1-MIN-3, R1-MIN-4", pr=19)
+    issue = client.issues[number]
+    assert {"follow-up", "change:add-refunds"} <= set(issue["labels"])
+    assert issue["milestone"] is not None
+    assert "PR #19" in issue["body"]
+    mapping = json.loads((change_dir / "github.json").read_text())
+    assert mapping["followups"] == [number]
+    assert "follow-up" in client.labels
+
+
+def test_followup_never_touches_tasks_md_or_the_task_numbering(change_dir):
+    client = FakeGitHubClient()
+    sync_default(change_dir, client)
+    before = (change_dir / "tasks.md").read_text()
+    items_before = json.loads((change_dir / "github.json").read_text())["items"]
+    github_sync.create_followup(change_dir, client, "Deferred", "body")
+    assert (change_dir / "tasks.md").read_text() == before
+    assert json.loads((change_dir / "github.json").read_text())["items"] == items_before
+
+
+def test_existing_issue_can_be_registered_as_a_followup(change_dir):
+    client = FakeGitHubClient()
+    sync_default(change_dir, client)
+    stray = client.create_issue("Created by hand", "", []).number
+    github_sync.register_followup(change_dir, client, stray)
+    assert {"follow-up", "change:add-refunds"} <= set(client.issues[stray]["labels"])
+    assert stray in json.loads((change_dir / "github.json").read_text())["followups"]
+
+
+def test_next_falls_back_to_open_followups_when_no_section_is_ready(change_dir):
+    client = FakeGitHubClient()
+    sync_default(change_dir, client)
+    followup = github_sync.create_followup(change_dir, client, "Deferred", "body")
+    close_all_tickets(client)
+    assert github_sync.next_task(change_dir, client) == followup
+
+
+def test_next_prefers_ready_sections_over_followups(change_dir):
+    client = FakeGitHubClient()
+    sync_default(change_dir, client)
+    github_sync.create_followup(change_dir, client, "Deferred", "body")
+    assert "task" in client.issues[github_sync.next_task(change_dir, client)]["labels"]
+
+
+def test_next_finds_followups_labelled_on_github_but_missing_from_the_mapping(change_dir):
+    client = FakeGitHubClient()
+    sync_default(change_dir, client)
+    stray = client.create_issue("Labelled by hand", "", ["follow-up", "change:add-refunds"]).number
+    close_all_tickets(client)
+    assert github_sync.next_task(change_dir, client) == stray
+
+
+def test_status_lists_followups(change_dir):
+    client = FakeGitHubClient()
+    sync_default(change_dir, client)
+    followup = github_sync.create_followup(change_dir, client, "Deferred minors", "body")
+    rows = github_sync.status(change_dir, client)
+    row = next(row for row in rows if row.issue_number == followup)
+    assert row.key == "F" and row.state == "ready"
+
+
+def test_open_followups_are_listed_for_the_archive_gate(change_dir):
+    client = FakeGitHubClient()
+    sync_default(change_dir, client)
+    first = github_sync.create_followup(change_dir, client, "Deferred A", "body")
+    second = github_sync.create_followup(change_dir, client, "Deferred B", "body")
+    client.closed_issue_numbers.add(first)
+    assert [issue["number"] for issue in github_sync.open_followups(change_dir, client)] == [second]
+
+
+def test_resync_keeps_recorded_followups(change_dir):
+    client = FakeGitHubClient()
+    sync_default(change_dir, client)
+    number = github_sync.create_followup(change_dir, client, "Deferred", "body")
+    sync_default(change_dir, client)
+    assert json.loads((change_dir / "github.json").read_text())["followups"] == [number]
