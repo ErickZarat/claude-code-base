@@ -76,9 +76,15 @@ Deeper option: `--depth <next level>` adds <reviewers>
 
 ## Requirements            (correctness-reviewer's requirements table)
 ## Previous findings       | ID | Was | Now | Note |          (if ledger)
-## New findings            | ID | Area | Location | Finding | Proposed fix |     (every finding listed — none summarised away)
+## Findings — 🔴 <n> · 🟠 <n> · 🟡 <n> · 💡 <n> · ❓ <n>
+| # | Sev | ID | Area | Location | Finding | Proposed fix |
+|---|-----|----|------|----------|---------|--------------|
+| 1 | 🔴 | R1-BLK-1 | security | `src/refunds/Api.kt:42` | amount spliced into SQL | bind it as a parameter |
+Rows sorted 🔴 → 🟠 → 🟡 → 💡 → ❓; Finding and Proposed fix one line each; every finding listed — none summarised away.
 IDs: `R<round>-<BLK|MAJ|MIN|Q|S>-<n>`, numbered after the ledger's highest number (see the review skill).
 ```
+Severity icons: 🔴 BLOCKER · 🟠 MAJOR · 🟡 MINOR · 💡 SUGGESTION · ❓ QUESTION. Use this exact layout —
+same format every round, every PR: the same headings in the same order, the same table columns, no prose findings, no other icons.
 Verdict: any 🔴/🟠 open or ❓ unanswered → REQUEST CHANGES · only 🟡/💡 → APPROVE WITH COMMENTS · none → APPROVE.
 
 Standalone (not inside the review cycle): end with the report and ask whether to fix the findings

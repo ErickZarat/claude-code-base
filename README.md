@@ -402,9 +402,16 @@ One review round per PR by default (`/eng:task` runs it for you): review → che
 /eng:review 42 --max-rounds 3     # default 1 — >1 re-reviews fixes with fresh reviewers
 /eng:review 42 --auto             # no checkpoints — only for unattended runs
 ```
-After the round it stops: shows the full findings table and the Coverage section, then asks
-**Fix required** (BLK, MAJ, answer Q) · **Fix required + minors** · **Choose** IDs (decline others with a reason) ·
-**Stop here**. Nothing is edited until you answer.
+After the round it stops and shows the Coverage section and **one findings table, always the same layout**:
+
+| # | Sev | ID | Area | Location | Finding | Proposed fix |
+|---|-----|----|------|----------|---------|--------------|
+| 1 | 🔴 | R1-BLK-1 | security | `src/refunds/Api.kt:42` | amount spliced into SQL | bind it as a parameter |
+
+(🔴 blocker · 🟠 major · 🟡 minor · 💡 suggestion · ❓ question, sorted by severity). Then it **always** asks with
+clickable options — you never type IDs: **1. Fix all** · **2. Fix the recommended set** (its IDs and why anything is
+skipped are in the option) · **3. Fix 🔴 and 🟠 only** · **4. Stop here**. Follow-up candidates, if any, come as a
+second tick-box question. Nothing is edited until you answer.
 See [Review cycle in detail](#review-cycle-in-detail).
 
 ### `/eng:review-once`

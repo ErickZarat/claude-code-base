@@ -3,6 +3,15 @@
 All notable changes to the `eng-standards` plugin. Versions follow semver; the version lives in
 `plugins/eng-standards/.claude-plugin/plugin.json`.
 
+## [4.12.0] — 2026-12-14
+### Changed — the same findings table every time, and a checkpoint you answer with a click
+- Review report: one fixed findings table `| # | Sev | ID | Area | Location | Finding | Proposed fix |` with severity
+  icons 🔴 🟠 🟡 💡 ❓, sorted by severity, under a `Findings — 🔴 n · 🟠 n …` heading; same headings and order every
+  round and every PR.
+- Checkpoint always uses AskUserQuestion with clickable options, never typed IDs: 1. **Fix all** · 2. **Fix the
+  recommended set** (IDs and why anything is skipped in the description) · 3. **Fix 🔴 and 🟠 only** · 4. **Stop here**.
+  Follow-up candidates come as a second, multi-select question (unticked = fix here).
+
 ## [4.11.0] — 2026-12-14
 ### Removed — the 600-line PR budget
 - `scripts/pr_size.py` and its `/eng:dod` gate, the `spec_lint` warning for sections over ~600 lines, the `[eng]`

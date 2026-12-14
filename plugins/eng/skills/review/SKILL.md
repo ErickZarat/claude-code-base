@@ -82,14 +82,21 @@ Re-review rounds (the loop below) run only when the user passes `--max-rounds N`
 
 ### Round N — Checkpoint (mandatory unless the user passed `--auto`)
 **Never start remediation on your own.** After every review round:
-1. Show the user the round report in full — every finding as a row with its ID, area, location, the problem in one
-   line and the proposed fix — plus the **Coverage** section. Never summarise as "found some issues".
-2. Ask one question (use the AskUserQuestion tool when available; otherwise ask in text) and **end your turn**:
-   - **Fix in this PR** (recommended) — every BLK, MAJ and MIN, answer every Q; S when trivial. The default: what
-     review finds is fixed in the PR that caused it.
-   - **Choose** — the user lists IDs to fix, and may decline others with a reason
-   - **Stop here** — leave the ledger as is; report what is still open
-   **Follow-up candidates** — list them under the question, one line each with the reason, and only those that fit:
+1. Show the round report in the review-once layout — the **Coverage** section, then every finding in the one table
+   `| # | Sev | ID | Area | Location | Finding | Proposed fix |` with the severity icons (🔴 🟠 🟡 💡 ❓), sorted by
+   severity. Never prose, never "found some issues", never another layout.
+2. **Always** ask with the AskUserQuestion tool (in text only when the tool is missing, as a numbered list to answer
+   with a number) and **end your turn**. Never ask the user to type IDs — every choice is a click:
+   1. **Fix all** — every finding in this PR: 🔴 🟠 🟡 💡, and answer every ❓.
+   2. **Fix the recommended set (Recommended)** — your recommendation, with its IDs in the option's description
+      (e.g. "R1-BLK-1, R1-MAJ-2…R1-MIN-7; skip R1-S-8, R1-S-9: cosmetic"). Normally 🔴 🟠 🟡 and ❓, plus 💡 that are
+      cheap and clearly better; say in a few words why anything is left out.
+   3. **Fix 🔴 and 🟠 only** — and answer every ❓; the rest stays open.
+   4. **Stop here** — leave the ledger as is; report what is still open.
+   The tool's "Other" box lets the user list IDs if they want — never require it.
+   **Follow-up candidates** — when there are any, add a second question in the same AskUserQuestion call with
+   `multiSelect: true`: one option per candidate (up to 4, label = ID, description = the reason), unticked = fix it
+   here. Only findings that fit:
    the fix belongs to another ticket or section; it needs a new module, config option, workflow or dependency
    outside this ticket's scope; or it waits on a product decision nobody can make now. Everything else is
    fixed here. **Never create a follow-up on your own** —

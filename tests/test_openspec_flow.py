@@ -87,8 +87,11 @@ def checkpoint() -> str:
 
 
 def test_recommended_choice_fixes_everything_in_this_pr():
-    options = [line for line in checkpoint().splitlines() if line.strip().startswith("- **")]
-    assert "Fix in this PR" in options[0] and "(recommended)" in options[0]
+    import re
+    options = [line for line in checkpoint().splitlines() if re.match(r"\s+\d\. \*\*", line)]
+    # v4.12: "Fix all" comes first, the recommended set second — both fix in this PR.
+    assert "Fix all" in options[0] and "in this PR" in options[0]
+    assert "(Recommended)" in options[1]
     assert not any("ticket the minors" in option.lower() for option in options)
 
 
