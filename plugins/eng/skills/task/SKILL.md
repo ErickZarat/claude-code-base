@@ -104,7 +104,7 @@ plan file, so the planning conversation isn't re-sent with every implementation 
 - **Callers affected** (`graphify affected`): which of them must keep working, and which need the same change.
 - **Known traps** for this kind of code: the problem classes in `.claude/rules/learned.md` and past ledgers
   (`findings_report.py`) that apply here, and how this code avoids each one.
-- **Size**: estimated changed lines; over ~600 → propose splitting the ticket before writing code.
+- **Size**: estimated changed lines (it decides who plans: opus for ~250+, sonnet below).
 - **Open questions** → ask now, not in review.
 Continue straight away unless there is an open question or the plan deviates from the spec.
 

@@ -119,8 +119,8 @@ turns it off for a session. `.env` files, secrets and build output are never com
 ## Follow-ups (deferred review findings)
 
 Review findings are fixed in the PR that caused them. At the checkpoint the review only *proposes* follow-up
-candidates — work for another ticket, a new module/config/dependency outside the ticket, a pending product decision,
-or a fix that would push the PR past the size budget — and creates one **only after you confirm it**, with
+candidates — work for another ticket, a new module/config/dependency outside the ticket, or a pending product
+decision — and creates one **only after you confirm it**, with
 `github_sync.py followup`: labels `follow-up` + `change:<change>`, the change's milestone, and an entry under
 `followups` in `github.json` (never in `tasks.md` or the section numbering). From then on:
 
@@ -277,7 +277,6 @@ each) come back mostly clean — fewer rounds is where the tokens are saved.
 
 | Step | When | What it does |
 |---|---|---|
-| **Small PRs** | `/eng:spec` (section estimate) · `/eng:dod` (`pr_size.py`) | A section/PR stays under ~600 changed lines (lockfiles, snapshots, golden files excluded; `ENG_PR_MAX_LINES` overrides). Findings grow with the diff — a 3,000-line PR gets ~50 in round 1 |
 | **Task plan** | `/eng:task`, before the first test | Files, existing code to reuse, reference pattern, ports, tests in TDD order incl. edge/failure cases, NFR targets, **out of scope** (copied to the PR body), **known traps** from `learned.md`/past ledgers, size estimate, open questions |
 | **Reference patterns** | CLAUDE.md *Patterns* (filled by `/eng:bootstrap`) | Canonical files in your repo to copy: paginated repository, validated controller, adapter with timeout, good test |
 | **Static analysis** | `/eng:bootstrap` sets it up; every build runs it | detekt/ktlint, ESLint strict, ruff, semgrep packs — mechanical minors fail the build during TDD instead of costing a review round |
@@ -388,8 +387,8 @@ One ticket (a `## N.` section) → one PR, with DoD and one review round every t
    unproven criterion, escalation) → stays draft with the open items listed. Never merges.
 
 ### `/eng:dod`
-Run before saying a task is finished or opening a PR (`/eng:task` runs it for you). Once per PR it also checks the
-PR size (`pr_size.py`, split if over budget) and runs the `pre-reviewer` agent on the whole PR.
+Run before saying a task is finished or opening a PR (`/eng:task` runs it for you). Once per PR it also
+runs the `pre-reviewer` agent on the whole PR.
 Checks: build, tests, lint (real output) · diff only touches the task · no debug code/TODOs · reuse applied ·
 interfaces for external deps · TDD followed · every requirement implemented · docs/.env.example updated ·
 `secure-self-review` passed. Ends with a `Done / Changed / Verified / Security / Follow-ups` summary; failures go at the top.

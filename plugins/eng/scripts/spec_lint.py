@@ -36,10 +36,9 @@ STOP_WORDS = {"with", "from", "that", "this", "when", "then", "shall", "must", "
               "support", "allow", "system", "user", "users", "data", "able"}
 LARGE_SIZES = {"L", "XL"}
 MIN_TASKS_FOR_CHAIN_WARNING = 3
-# Rough changed lines per task size (tests included). A section is one PR; above the budget, review quality drops.
+# Rough changed lines per task size (tests included) — the estimate decides whether a ticket plan runs on opus.
 LINES_PER_SIZE = {"S": 100, "M": 250, "L": 500, "XL": 800}
 LINES_UNSIZED = 150
-PR_LINE_BUDGET = 600
 
 
 class Report:
@@ -155,10 +154,6 @@ def describe_plan(tasks: list[Task], tasks_file: Path, report: Report) -> None:
     if estimates:
         section_lines.append("  estimated size: " + " · ".join(f"section {key}: ~{lines} lines" for key, lines in estimates.items()))
     report.plan.extend(task_lines + section_lines)
-    for key, lines in estimates.items():
-        if lines > PR_LINE_BUDGET:
-            report.warn(tasks_file, None, f"section {key} is estimated at ~{lines} changed lines (PR budget "
-                                          f"{PR_LINE_BUDGET}) — split it into smaller sections, one PR each")
     if max_parallel == 1 and open_sections >= MIN_TASKS_FOR_CHAIN_WARNING:
         report.warn(tasks_file, None, "sections form a single chain — only one PR (one dev) can be in progress at a "
                                       "time; check whether every cross-section 'after:' is a real dependency")

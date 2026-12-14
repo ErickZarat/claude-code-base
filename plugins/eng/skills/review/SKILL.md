@@ -91,8 +91,8 @@ Re-review rounds (the loop below) run only when the user passes `--max-rounds N`
    - **Stop here** — leave the ledger as is; report what is still open
    **Follow-up candidates** — list them under the question, one line each with the reason, and only those that fit:
    the fix belongs to another ticket or section; it needs a new module, config option, workflow or dependency
-   outside this ticket's scope; it waits on a product decision nobody can make now; or fixing it here would push the
-   PR past the size budget (`pr_size.py`). Everything else is fixed here. **Never create a follow-up on your own** —
+   outside this ticket's scope; or it waits on a product decision nobody can make now. Everything else is
+   fixed here. **Never create a follow-up on your own** —
    each one needs the user's explicit confirmation ("R1-MIN-5 → follow-up? needs a retry config outside this ticket").
    Confirmed → write their IDs and ledger rows to a file, then
    `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/github_sync.py" followup --change openspec/changes/<change> --title

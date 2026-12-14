@@ -3,6 +3,16 @@
 All notable changes to the `eng-standards` plugin. Versions follow semver; the version lives in
 `plugins/eng-standards/.claude-plugin/plugin.json`.
 
+## [4.11.0] — 2026-12-14
+### Removed — the 600-line PR budget
+- `scripts/pr_size.py` and its `/eng:dod` gate, the `spec_lint` warning for sections over ~600 lines, the `[eng]`
+  OpenSpec rule capping sections, the task plan's "split over ~600", the review's "past the size budget" follow-up
+  reason, and the PR template's "within the size budget" line.
+- Kept: one PR per `## N.` section, task sizes (S≈100, M≈250, L≈500) and `spec_lint`'s per-section estimate — it still
+  decides whether a ticket plan runs on opus (~250+) or sonnet.
+### Migration
+- Re-run `/eng:setup` (PR template, `[eng]` rules in `openspec/config.yaml`). Projects can drop `ENG_PR_MAX_LINES`.
+
 ## [4.10.0] — 2026-12-14
 ### Changed — push before the review and after the fixes, not on every commit
 - Commits stay local while implementing; the ticket branch is pushed before the review (PR opens) and after the

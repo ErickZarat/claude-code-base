@@ -21,7 +21,7 @@ When `graphify-out/graph.json` exists, use `graphify query "<behaviour>"`, `grap
    `template`, and its `context` and `rules` (including the `[eng]` rules) as constraints, never copied into the file.
    Repeat until proposal, specs, design and tasks are done.
 3. The proposal and design name the **affected code and its callers** (from the graph), the ports involved, the
-   non-functional requirements and any contract change. Tasks follow the `[eng]` rules: sections ≤ ~600 changed lines,
+   non-functional requirements and any contract change. Tasks follow the `[eng]` rules: one section per PR,
    sizes, `after:` dependencies.
 4. Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/spec_lint.py" --change openspec/changes/<name>` and fix every error.
 

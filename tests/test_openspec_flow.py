@@ -96,8 +96,9 @@ def test_followups_are_proposed_with_a_reason_and_created_only_after_confirmatio
     text = checkpoint()
     assert "Follow-up candidates" in text
     assert "explicit confirmation" in text and "never create" in text.lower()
-    for reason in ("another ticket", "new module", "product decision", "size budget"):
+    for reason in ("another ticket", "new module", "product decision"):
         assert reason in text
+    assert "size budget" not in text  # v4.11: no PR line budget
 
 
 def test_auto_mode_never_creates_followups():

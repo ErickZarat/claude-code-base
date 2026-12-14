@@ -189,11 +189,12 @@ def test_done_tasks_are_left_out_of_the_plan(tmp_path):
 
 # --- v3.3: a section is one PR, so its estimated size must stay reviewable ------------------------
 
-def test_section_estimated_over_the_pr_budget_is_warned(tmp_path):
+def test_large_section_is_estimated_but_not_warned(tmp_path):
+    # v4.11: no PR line budget — the estimate stays (it picks opus vs sonnet for the plan), the warning is gone.
     tasks = "## 1. Renderer\n" + "".join(f"- [ ] 1.{n} Part {n} (size: M)\n" for n in range(1, 4))
     output = lint(make_change(tmp_path, tasks=tasks)).stdout
-    assert "section 1 is estimated at ~750 changed lines" in output
-    assert "split it" in output
+    assert "section 1: ~750 lines" in output
+    assert "split it" not in output and "budget" not in output
 
 
 def test_section_within_the_budget_is_not_warned(tmp_path):
