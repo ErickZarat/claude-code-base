@@ -3,6 +3,17 @@
 All notable changes to the `eng-standards` plugin. Versions follow semver; the version lives in
 `plugins/eng-standards/.claude-plugin/plugin.json`.
 
+## [4.9.0] — 2026-12-14
+### Added — commit and push before stopping
+- Workflow rule: on a ticket branch push each commit right away; before ending any turn (question, checkpoint, error,
+  done) commit everything — `<tag> wip: …` if unfinished — and push. Never on the default branch.
+- New Stop hook `hooks/commit_before_stop.py`: with uncommitted or unpushed work on a non-default branch it sends
+  Claude back to commit and push (`git push -u origin <branch>` the first time) before stopping. Skipped outside git,
+  on the default branch, during merge/rebase/cherry-pick, on the second attempt, or with `ENG_COMMIT_BEFORE_STOP=0`.
+- `/eng:task` step 4 says the same; workflow rule trimmed to stay compact.
+### Migration
+- Re-run `/eng:setup` for the workflow rule. The hook ships with the plugin (`/plugin marketplace update`).
+
 ## [4.8.0] — 2026-12-14
 ### Changed — fix in the same PR first; follow-ups only when confirmed
 - Review checkpoint: the recommended choice is **Fix in this PR** (BLK, MAJ, MIN; S when trivial). "Ticket the

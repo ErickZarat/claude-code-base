@@ -7,6 +7,7 @@ one reviewed PR, and every merge traceable to its GitHub issue.** Works with or 
 - [Quickstart](#quickstart)
 - [Just say it: the router](#just-say-it-the-router)
 - [OpenSpec while working a ticket](#openspec-while-working-a-ticket)
+- [Commit and push before stopping](#commit-and-push-before-stopping)
 - [Follow-ups (deferred review findings)](#follow-ups-deferred-review-findings)
 - [Commands at a glance](#commands-at-a-glance)
 - [Daily workflow](#daily-workflow)
@@ -104,6 +105,15 @@ artifacts (`proposal.md`, `design.md`, `specs/`, `tasks.md`) are **read-only**. 
 | Technical choice, behaviour unchanged | `/eng:decision` record, linked from the PR's *Decisions*; `/eng:spec --before-archive` links it into `design.md` |
 | Product or scope question | stop, ask, list under *Pending decisions* — never guessed |
 | Spec wrong or incomplete | stop and offer an amendment: the `planner` (opus, `mode: amend`) edits proposal/specs/design through `openspec instructions`, runs `spec_lint`, shows the diff; once you approve it lands as its **own `docs(spec):` commit in the same PR**. New tasks are listed for `/eng:epic` after merge, never written into `tasks.md` |
+
+## Commit and push before stopping
+
+On a ticket branch every commit is pushed right away, and Claude never ends a turn — a question, a review checkpoint,
+an error, or done — with uncommitted or unpushed work: unfinished work goes in as `<tag> wip: …`. The rule is in
+`workflow.md`, and the plugin's **Stop hook** (`hooks/commit_before_stop.py`) enforces it: it sends Claude back to
+commit and push, then lets it stop. It never blocks on the default branch, outside a git repo, during a merge or
+rebase, or on a second attempt; `ENG_COMMIT_BEFORE_STOP=0` turns it off for a session. `.env` files, secrets and build
+output are never committed — the hook says so, and the secret guard blocks them anyway.
 
 ## Follow-ups (deferred review findings)
 

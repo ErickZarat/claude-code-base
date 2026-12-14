@@ -111,6 +111,9 @@ Continue straight away unless there is an open question or the plan deviates fro
 ## 4. Implement — task by task, one commit each
 For a section ticket, work its tasks in order (respecting `after:` inside the section); each task = TDD cycle(s) +
 one commit `<tag> <type>(<scope>): <task title> (<task key>)`, e.g. `[TASK-50] feat(refunds): add Refund entity (1.2)`.
+**Push every commit right away** (`git push -u origin <branch>` the first time). Before you stop for anything — a
+question, a checkpoint, an error — commit what's there (`<tag> wip: <what is in progress>` if unfinished) and push;
+the eng Stop hook blocks stopping with uncommitted or unpushed work on a ticket branch.
 
 TDD (`tdd`, `${CLAUDE_PLUGIN_ROOT}/skills/tdd/SKILL.md`) for every acceptance criterion (failing test shown first) — each test carries a marker comment with the
 scenario it proves (`// spec: billing/refund-above-total-is-rejected`); ponytail's ladder before new code,
