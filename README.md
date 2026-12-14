@@ -128,7 +128,7 @@ A follow-up is found if it is labelled on GitHub *or* recorded in `github.json`.
 | `/eng:spec [change] [--before-archive]` | Spec lint + ambiguity questions before coding; traceability gate before archive |
 | `/eng:retro` | Recurring review findings → proposed one-line rules in `.claude/rules/learned.md` |
 | `/eng:epic [change]` | OpenSpec change → GitHub milestone (or parent issue) + one ticket per `## N.` section |
-| `/eng:task <n\|next\|new "title" --bug>` | Claims one ticket and takes it end to end, ending in a reviewed, ready-for-review PR |
+| `/eng:task <n\|next\|new "title" --bug> [worktree]` | Claims one ticket and takes it end to end, ending in a reviewed, ready-for-review PR. `worktree` first moves the session into its own git worktree |
 | `/eng:status [change]` | Team board: who is on which ticket, in review, blocked (by what), ready |
 | `/eng:dod` | Definition-of-done check (build, tests, lint, diff, security) |
 | `/eng:review [PR#]` | One review round (all reviewers) → checkpoint → fix chosen findings → gates + self-check. `--max-rounds N` for re-review rounds |
@@ -355,6 +355,8 @@ One ticket (a `## N.` section) → one PR, with DoD and one review round every t
 ```text
 /eng:task next                     # next ticket: my own claim first, else unclaimed, open, no PR, not blocked
 /eng:task 44                       # a specific ticket
+/eng:task next worktree            # same, in its own git worktree (.claude/worktrees/<branch>) — created and
+                                   # entered before anything else; re-running resumes it; remove after merge
 /eng:task 44 --depth thorough      # force a deeper review (auth, payments, migrations…)
 /eng:task 45 --stack               # build on an unmerged earlier ticket's branch
 ```

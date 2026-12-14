@@ -3,6 +3,15 @@
 All notable changes to the `eng-standards` plugin. Versions follow semver; the version lives in
 `plugins/eng-standards/.claude-plugin/plugin.json`.
 
+## [4.7.0] — 2026-12-14
+### Added — `/eng:task … worktree`
+- `/eng:task next worktree` / `/eng:task 33 worktree`: before any ticket work, resolves only the ticket number, then
+  creates and enters a git worktree at `.claude/worktrees/<branch>` on the ticket branch — Claude Code's
+  `EnterWorktree` when available, else `git worktree add`. An existing worktree for the ticket is resumed, never
+  duplicated; `.claude/worktrees/` is git-ignored; the graph is rebuilt there with `graphify update .`; after merge
+  the report suggests `ExitWorktree` + `git worktree remove`.
+- Router: "work on a ticket in its own worktree" → `/eng:task … worktree`.
+
 ## [4.6.0] — 2026-12-09
 ### Changed — opus plans only where they pay off
 - `/eng:task` step 3b: the `planner` runs on opus only for section tickets estimated at ~250+ changed lines (M+).

@@ -2,7 +2,7 @@
 name: task
 description: Work one GitHub ticket end to end — one tasks.md section (or a single bug/task) → branch, TDD per task, DoD, one PR, one review round.
 disable-model-invocation: true
-argument-hint: "[issue# | next | new \"title\" --bug|--feature] [--depth standard|thorough|quick] [--stack] [--auto]"
+argument-hint: "[issue# | next | new \"title\" --bug|--feature] [worktree] [--depth standard|thorough|quick] [--stack] [--auto]"
 ---
 
 # Work one ticket → one PR
@@ -15,6 +15,28 @@ bugs have one ticket per task. Either way: **one ticket = one branch = one PR = 
 its type label (bug → BUG, feature/enhancement → FEATURE, task → TASK, story → STORY, chore → CHORE, spike → SPIKE),
 else ISSUE. Look it up once and reuse it. `github.json` in the change folder gives the milestone / epic.
 Scope is **this ticket only**. Anything else you discover goes in the PR's *Pending decisions* or the final report.
+
+## 0. Worktree — only when `worktree` is in the arguments (e.g. `/eng:task next worktree`, `/eng:task 33 worktree`)
+Do this **before any ticket work** — no claim, no reading the change, no plan yet. Resolve only the ticket number:
+the number given, `SYNC next --change openspec/changes/<change>`, or for `new` create the issue first (step 2).
+1. Branch name: `SYNC branch --issue <n> --title "<ticket title>"` (e.g. `task-33-refund-api`); worktree name = the
+   same string.
+2. **Resume:** `git worktree list` — a worktree already on that branch (e.g. after `/clear`) → enter it and skip to
+   step 1 of this skill. Never create a second one.
+3. Create and enter it, based on the latest default branch (`git fetch origin` first):
+   - **`EnterWorktree` tool available** (Claude Code's own): call it with the worktree name. It creates
+     `.claude/worktrees/<name>` and moves the session there on a throwaway branch; switch to the ticket branch with
+     `git switch -c <branch> origin/<default-branch>` and delete the throwaway one with `git branch -d <it>` (never a
+     hard reset).
+   - **No such tool:** `git worktree add .claude/worktrees/<name> -b <branch> origin/<default-branch>`, then `cd` into
+     it and run every later command there.
+   Make sure `.claude/worktrees/` is git-ignored in the main checkout (add it to `.gitignore` in this ticket's PR if not).
+4. The graph is git-ignored, so the worktree has none: run `graphify update .` there if graphify is set up (fast,
+   code-only). Env files listed in `.worktreeinclude` are copied by Claude Code; otherwise ask the user before
+   copying any `.env*`.
+5. Say where you are (`Working in .claude/worktrees/<name> on <branch>`), then continue with step 1 inside it.
+After the PR is merged: leave with `ExitWorktree` (or `cd` back to the main checkout) and remove it with
+`git worktree remove .claude/worktrees/<name>` — suggest this in the final report.
 
 ## 1. Start clean
 - `git status` must be clean (except an uncommitted `tasks.md`/`github.json` from `/eng:epic`, which this PR carries). Otherwise ask.
@@ -50,6 +72,7 @@ No `github.json` lists this issue → no proposal needed:
 - **Claim first:** `SYNC claim --issue <n>` assigns the ticket to you, so a teammate's `next` skips it. If it is
   assigned to someone else, stop and tell the user (`--force` only if they confirm the teammate handed it over).
 - `git fetch origin` then `git switch -c "$(SYNC branch --issue <n> --title "<ticket title>")" origin/<default-branch>` (e.g. `bug-10-null-total`).
+  In a worktree (step 0) the branch already exists — skip this.
 - **Blocked:** if `next` printed `blocked: …`, or the task needs code from a ticket whose PR is not merged, offer:
   **take another ready ticket** (`SYNC status`) or **stack** (`--stack`): branch from that PR's branch, open this PR
   against it, write `Depends on #<pr>` in the body. When that PR is merged and its branch deleted, GitHub retargets
