@@ -53,7 +53,7 @@ def test_uncommitted_changes_block_the_stop(repo):
     assert "wip" in result.stderr
 
 
-def test_unpushed_commits_block_the_stop(repo):
+def test_once_on_github_unpushed_commits_block_the_stop(repo):
     (repo / "refund.py").write_text("x = 1\n")
     git(repo, "add", "-A")
     git(repo, "commit", "-qm", "[TASK-44] feat: refund")
@@ -62,14 +62,22 @@ def test_unpushed_commits_block_the_stop(repo):
     assert "1 unpushed commit" in result.stderr
 
 
-def test_branch_never_pushed_counts_as_unpushed(repo):
+def test_local_commits_may_wait_until_the_branch_is_pushed_for_review(repo):
+    # v4.10: push happens before the review (opening the PR) and after the fixes — not on every stop.
     git(repo, "switch", "-qc", "task-45-new")
     (repo / "a.py").write_text("a = 1\n")
     git(repo, "add", "-A")
     git(repo, "commit", "-qm", "[TASK-45] feat: a")
+    assert stop(repo).returncode == 0
+
+
+def test_uncommitted_work_on_a_never_pushed_branch_is_still_committed(repo):
+    git(repo, "switch", "-qc", "task-45-new")
+    (repo / "a.py").write_text("a = 1\n")
     result = stop(repo)
     assert result.returncode == 2
-    assert "push -u origin task-45-new" in result.stderr
+    assert "commit" in result.stderr
+    assert "git push" not in result.stderr  # nothing to push yet: the branch goes up when the PR opens
 
 
 def test_default_branch_is_never_blocked(repo):

@@ -136,6 +136,8 @@ Before marking any BLK/MAJ FIXED run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/fix
   on confirmation). New code added by fixes is where later rounds find new problems, so it gets the same TDD and gates.
 - **Disagreement on a BLOCKER/MAJOR:** do not decline it yourself — write your reasoning in the ledger and ask the user to decide.
 - Commit per finding or per logical group, ticket tag first: `[TASK-44] fix(review): R1-BLK-1 add refund limit test and validation`.
+  When the fixes are done and the gates are green, `git push` — no commit stays local after the review fixes (the Stop
+  hook won't let a turn end with unpushed commits once the branch is on GitHub).
 - Run the gates (build, tests, lint) after remediation. Mark items FIXED with commit refs.
 
 ### Choose the next round's scope

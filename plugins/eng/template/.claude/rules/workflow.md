@@ -1,12 +1,12 @@
 # Workflow — no vibe coding
 
 ## Before writing code
-- Read the relevant code first. Never edit a file you have not read in this session.
+- Read the relevant code first. Never edit a file you have not read this session.
 - Restate the goal briefly and list the files you expect to touch. Unclear requirements, inputs, edge
   cases or acceptance criteria → ASK; never invent behaviour.
 - Bigger than a single-file fix → plan first (OpenSpec change, or `/eng:plan-change`) and wait for approval. Bugs and
   small ticket fixes take `/eng:task`'s lite path (no proposal).
-- A choice between real alternatives, or an architecture change → a decision record (`/eng:decision`).
+- Choosing between real alternatives, or changing architecture → a decision record (`/eng:decision`).
 
 ## While writing code
 - Ticket work starts with the short plan `/eng:task` writes (`.reviews/<branch>/plan.md`).
@@ -34,16 +34,17 @@
 ## After writing code
 - Run the build, tests and linter (CLAUDE.md commands). Report real output, not assumptions.
 - `/eng:dod` before calling a task complete (includes the self-check); fix what it finds before asking for review.
-- Summarize what changed, why, how it was verified, and any follow-ups or risks.
+- Summarize what changed, why, how it was verified, follow-ups and risks.
 
 ## Git
-- Small commits, Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`). On a ticket branch, push
-  each commit right away. Before ending any turn (question, checkpoint, error, done) commit everything — `<tag> wip: …`
-  if unfinished — and push; the Stop hook enforces it. Never on the default branch.
+- Small commits, Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`). Before ending any
+  turn (question, checkpoint, error, done) commit everything — `<tag> wip: …` if unfinished. Push the ticket branch
+  before the review and after the review fixes; once it's on GitHub no commit stays unpushed. The Stop hook enforces
+  it. Never on the default branch.
 - Ticket work: one branch and one PR per ticket. Every commit message and the PR title start with `[<KIND>-<n>] ` —
   KIND from the issue type or type label (BUG, FEATURE, TASK, STORY, CHORE, SPIKE), else ISSUE
   (`[BUG-10] fix(refunds): …`); the PR body has `Closes #<n>` with the same number. No ticket: `[NO-ISSUE] `.
 - Every PR gets `/eng:dod` and one `/eng:review` round before it is marked ready. Never merge on your own.
-- Team: claim a ticket before starting (`/eng:task` assigns it); never start one assigned to someone else. Task PRs
+- Team: claim a ticket before starting (`/eng:task` does); never start one assigned to someone else. Task PRs
   never edit `tasks.md` (sync ticks closed tickets); a dependency found while working is recorded with `block`.
 - Never force-push, hard-reset or rewrite shared history. Never commit secrets, `.env` files or build output.

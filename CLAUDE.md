@@ -19,7 +19,7 @@ Companion plugins ponytail (minimal code) and pstack (debugging/explaining) are 
   - `scripts/github_sync.py` — OpenSpec change → GitHub milestone/epic + task issues; `GitHubClient` port, `GhCliClient` adapter.
     Tests use a fake client — never call the real GitHub API from tests.
   - `hooks/hooks.json` + `hooks/guard_secrets.py` — PreToolUse secret/destructive-command guard;
-    `hooks/commit_before_stop.py` — Stop hook: commit and push ticket-branch work before Claude stops.
+    `hooks/commit_before_stop.py` — Stop hook: commit ticket-branch work before Claude stops; push once the branch is on GitHub.
   - `template/` — files plugins cannot distribute (rules, CLAUDE.md, settings.json, pre-commit, PR template,
     `.github` CI checks + `eng_pr_checklist.py`), copied into projects by `install.sh`.
   - `install.sh` — manifest-based installer/updater (bash 3.2 compatible — macOS default shell).

@@ -108,12 +108,13 @@ artifacts (`proposal.md`, `design.md`, `specs/`, `tasks.md`) are **read-only**. 
 
 ## Commit and push before stopping
 
-On a ticket branch every commit is pushed right away, and Claude never ends a turn — a question, a review checkpoint,
-an error, or done — with uncommitted or unpushed work: unfinished work goes in as `<tag> wip: …`. The rule is in
-`workflow.md`, and the plugin's **Stop hook** (`hooks/commit_before_stop.py`) enforces it: it sends Claude back to
-commit and push, then lets it stop. It never blocks on the default branch, outside a git repo, during a merge or
-rebase, or on a second attempt; `ENG_COMMIT_BEFORE_STOP=0` turns it off for a session. `.env` files, secrets and build
-output are never committed — the hook says so, and the secret guard blocks them anyway.
+Claude never ends a turn — a question, a review checkpoint, an error, or done — with uncommitted work on a ticket
+branch: unfinished work goes in as `<tag> wip: …`. Commits stay local while you implement; the branch is pushed
+**before the review** (when the PR opens) and **after the review fixes**, and once it is on GitHub no commit is left
+unpushed. The rule is in `workflow.md`; the plugin's **Stop hook** (`hooks/commit_before_stop.py`) enforces it — it
+sends Claude back to commit (and to push, once the branch has an upstream), then lets it stop. It never blocks on the
+default branch, outside a git repo, during a merge or rebase, or on a second attempt; `ENG_COMMIT_BEFORE_STOP=0`
+turns it off for a session. `.env` files, secrets and build output are never committed.
 
 ## Follow-ups (deferred review findings)
 

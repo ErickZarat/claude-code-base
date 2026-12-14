@@ -3,6 +3,16 @@
 All notable changes to the `eng-standards` plugin. Versions follow semver; the version lives in
 `plugins/eng-standards/.claude-plugin/plugin.json`.
 
+## [4.10.0] — 2026-12-14
+### Changed — push before the review and after the fixes, not on every commit
+- Commits stay local while implementing; the ticket branch is pushed before the review (PR opens) and after the
+  review fixes. Every stop still commits everything (`<tag> wip: …` if unfinished).
+- Stop hook: blocks on uncommitted work on any ticket branch, and on unpushed commits only once the branch is on
+  GitHub (has an upstream) — so nothing is left unpushed after the fixes, and nothing is pushed mid-implementation.
+- `/eng:task` step 4, the review remediation step and the workflow rule say the same.
+### Migration
+- Re-run `/eng:setup` for the workflow rule.
+
 ## [4.9.0] — 2026-12-14
 ### Added — commit and push before stopping
 - Workflow rule: on a ticket branch push each commit right away; before ending any turn (question, checkpoint, error,

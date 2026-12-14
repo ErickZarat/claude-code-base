@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Stop hook: before Claude ends a turn (a question, a checkpoint, an error, done), work on a ticket branch must be
-committed and pushed. Exit 2 sends the instructions back to Claude, which commits, pushes and stops again.
+committed — and, once the branch is on GitHub (it goes up when the PR opens for review), pushed too, so no commit is
+left behind after the review fixes. Exit 2 sends the instructions back to Claude, which does it and stops again.
 
 Never blocks: on the default branch, outside a git repo, mid-merge/rebase, on the second attempt
 (`stop_hook_active`), or with ENG_COMMIT_BEFORE_STOP=0.
@@ -32,15 +33,14 @@ def default_branch(cwd: Path) -> str:
     return "main" if git(cwd, "rev-parse", "--verify", "--quiet", "main") else "master"
 
 
-def unpushed_commits(cwd: Path, branch: str) -> tuple[int, bool]:
-    """(count, has_upstream). Without an upstream, count commits not on any origin branch."""
-    if git(cwd, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"):
-        ahead = git(cwd, "rev-list", "--count", "@{u}..HEAD")
-        return int(ahead or 0), True
-    if not git(cwd, "remote"):
-        return 0, False
-    ahead = git(cwd, "rev-list", "--count", "HEAD", "--not", "--remotes=origin")
-    return int(ahead or 0), False
+def on_github(cwd: Path) -> bool:
+    """The branch has an upstream — it was pushed when its PR opened for review."""
+    return bool(git(cwd, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"))
+
+
+def unpushed_commits(cwd: Path) -> int:
+    """Commits not yet on the upstream. A branch never pushed has none to count: its commits go up before review."""
+    return int(git(cwd, "rev-list", "--count", "@{u}..HEAD") or 0) if on_github(cwd) else 0
 
 
 def main() -> int:
@@ -61,21 +61,22 @@ def main() -> int:
         return 0
 
     changed = [line[3:] for line in (git(cwd, "status", "--porcelain") or "").splitlines() if line.strip()]
-    ahead, has_upstream = unpushed_commits(cwd, branch)
+    pushed_before = on_github(cwd)
+    ahead = unpushed_commits(cwd)
     if not changed and not ahead:
         return 0
 
-    lines = ["eng: commit and push your work before stopping."]
+    lines = ["eng: commit and push your work before stopping." if pushed_before else "eng: commit your work before stopping."]
     if changed:
         shown = ", ".join(changed[:MAX_FILES_LISTED]) + (" …" if len(changed) > MAX_FILES_LISTED else "")
         lines.append(f"- {len(changed)} uncommitted file(s): {shown}. Commit them with the ticket tag — "
                      "`<tag> wip: <what is in progress>` if unfinished. Never commit .env files, secrets or build "
                      "output: leave those out (or add them to .gitignore).")
-    if ahead or changed:
-        push = "git push" if has_upstream else f"git push -u origin {branch}"
+    if pushed_before:
         if ahead:
             lines.append(f"- {ahead} unpushed commit(s).")
-        lines.append(f"- Then push: `{push}`. Never force-push. Then finish what you were saying.")
+        lines.append("- The branch is on GitHub, so push: `git push`. Never force-push.")
+    lines.append("- Then finish what you were saying.")
     print("\n".join(lines), file=sys.stderr)
     return BLOCK
 

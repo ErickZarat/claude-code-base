@@ -131,7 +131,7 @@ WORKFLOW_ESSENTIALS = (
     "sonnet", "opus", "planner", "reader", "haiku", "ponytail", "pstack", "doc comments", "interrogate",
     "Report real output", "/eng:dod", "Conventional Commits", "[<KIND>-<n>]", "ISSUE", "Closes #<n>",
     "[NO-ISSUE]", "Never merge", "claim", "tasks.md", "block", "force-push", "secrets",
-    "push", "wip", "Stop hook", "default branch",
+    "push", "wip", "Stop hook", "default branch", "before the review", "after the review fixes",
 )
 
 
