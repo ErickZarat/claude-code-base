@@ -60,8 +60,8 @@ STATUS = (PLUGIN / "skills/status/SKILL.md").read_text()
 
 
 def test_deferred_findings_open_a_tracked_followup_not_a_bare_issue():
-    deferral = next(line for line in REVIEW.splitlines() if "ticket the minors" in line.lower())
-    following = REVIEW[REVIEW.index(deferral):][:600]
+    deferral = next(line for line in REVIEW.splitlines() if "github_sync.py" in line and "followup" in line)
+    following = REVIEW[REVIEW.index(deferral) - 200:][:800]
     assert "github_sync.py" in following and "followup" in following
     # A bare issue only when there is no change to track it with (lite path).
     assert "gh issue create" not in following.split("No change (lite path)")[0]
@@ -78,3 +78,34 @@ def test_archive_is_gated_on_open_followups():
     assert "followups" in archive and "--fail-open" in archive
     for outcome in ("fixed", "moved", "accepted"):
         assert outcome in archive.lower()
+
+
+# --- v4.8: fix in the same PR first; a follow-up only when it's worth it, and only once confirmed ---
+
+def checkpoint() -> str:
+    return REVIEW.split("### Round N — Checkpoint", 1)[1].split("\n### ", 1)[0]
+
+
+def test_recommended_choice_fixes_everything_in_this_pr():
+    options = [line for line in checkpoint().splitlines() if line.strip().startswith("- **")]
+    assert "Fix in this PR" in options[0] and "(recommended)" in options[0]
+    assert not any("ticket the minors" in option.lower() for option in options)
+
+
+def test_followups_are_proposed_with_a_reason_and_created_only_after_confirmation():
+    text = checkpoint()
+    assert "Follow-up candidates" in text
+    assert "explicit confirmation" in text and "never create" in text.lower()
+    for reason in ("another ticket", "new module", "product decision", "size budget"):
+        assert reason in text
+
+
+def test_auto_mode_never_creates_followups():
+    auto = next(line for line in REVIEW.splitlines() if line.startswith("`--auto`"))
+    assert "never creates follow-ups" in auto
+
+
+def test_minor_fix_rule_no_longer_defers_on_its_own():
+    rule = REVIEW.split("**Minor-fix rule:**", 1)[1].split("\n- **", 1)[0]
+    assert "DEFERRED" not in rule
+    assert "ask" in rule.lower()

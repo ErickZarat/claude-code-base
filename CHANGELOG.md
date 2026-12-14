@@ -3,6 +3,16 @@
 All notable changes to the `eng-standards` plugin. Versions follow semver; the version lives in
 `plugins/eng-standards/.claude-plugin/plugin.json`.
 
+## [4.8.0] — 2026-12-14
+### Changed — fix in the same PR first; follow-ups only when confirmed
+- Review checkpoint: the recommended choice is **Fix in this PR** (BLK, MAJ, MIN; S when trivial). "Ticket the
+  minors" is gone.
+- Follow-ups are only *proposed*, one line each with its reason, when the fix belongs to another ticket, needs a new
+  module/config/workflow/dependency outside the ticket, waits on a product decision, or would push the PR past the
+  size budget — and created only after the user's explicit confirmation.
+- `--auto` fixes in the PR and never creates follow-ups (candidates are listed in the report).
+- Minor-fix rule: a fix that grows beyond what the finding needs stops and asks instead of deferring on its own.
+
 ## [4.7.0] — 2026-12-14
 ### Added — `/eng:task … worktree`
 - `/eng:task next worktree` / `/eng:task 33 worktree`: before any ticket work, resolves only the ticket number, then

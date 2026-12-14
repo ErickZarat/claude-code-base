@@ -107,7 +107,9 @@ artifacts (`proposal.md`, `design.md`, `specs/`, `tasks.md`) are **read-only**. 
 
 ## Follow-ups (deferred review findings)
 
-At the review checkpoint, "fix required, ticket the minors" opens **one follow-up issue per PR** with
+Review findings are fixed in the PR that caused them. At the checkpoint the review only *proposes* follow-up
+candidates — work for another ticket, a new module/config/dependency outside the ticket, a pending product decision,
+or a fix that would push the PR past the size budget — and creates one **only after you confirm it**, with
 `github_sync.py followup`: labels `follow-up` + `change:<change>`, the change's milestone, and an entry under
 `followups` in `github.json` (never in `tasks.md` or the section numbering). From then on:
 
@@ -270,7 +272,7 @@ each) come back mostly clean — fewer rounds is where the tokens are saved.
 | **Static analysis** | `/eng:bootstrap` sets it up; every build runs it | detekt/ktlint, ESLint strict, ruff, semgrep packs — mechanical minors fail the build during TDD instead of costing a review round |
 | **Light self-check** | after each task's commit | Gates, **mutation tests** on the touched files (a test that survives a broken line proves nothing), a quick look at the task diff. Same session, no agents |
 | **Pre-review** | `/eng:dod`, **once per PR** (PRs over ~150 lines) | The `pre-reviewer` agent (sonnet, fresh context) reads the whole PR with `checklists/self-check.md` — the **same checklist the reviewers use** — and the plan's out-of-scope list. Its findings go in the ledger as round 0 and the author fixes them before opening the PR. It costs far less than an in-session check in a long session, and it doesn't share the author's assumptions |
-| **Fixes stay small** | review checkpoint | Default choice: fix BLK/MAJ, put minors in one follow-up issue (`DEFERRED → #n`). A minor fix only edits existing code — new code added by fixes is what later rounds find problems in |
+| **Fix in the same PR** | review checkpoint | Default choice: fix BLK/MAJ/MIN in this PR. Follow-ups are proposed with a reason and created only on confirmation (`DEFERRED → #n`). A minor fix that grows asks first. A minor fix only edits existing code — new code added by fixes is what later rounds find problems in |
 | **Measure** | `/eng:retro` | Average rounds per PR, clean first rounds, first-round findings per 100 changed lines; recurring lintable findings become lint/semgrep rules |
 
 ---

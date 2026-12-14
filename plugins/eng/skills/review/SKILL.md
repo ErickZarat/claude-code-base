@@ -85,20 +85,26 @@ Re-review rounds (the loop below) run only when the user passes `--max-rounds N`
 1. Show the user the round report in full — every finding as a row with its ID, area, location, the problem in one
    line and the proposed fix — plus the **Coverage** section. Never summarise as "found some issues".
 2. Ask one question (use the AskUserQuestion tool when available; otherwise ask in text) and **end your turn**:
-   - **Fix required, ticket the minors** (recommended) — every BLK and MAJ, answer every Q; MIN and S go to ONE
-     follow-up issue, tracked with the change: write their IDs and ledger rows to a file, then
-     `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/github_sync.py" followup --change openspec/changes/<change> --title
-     "Deferred findings from PR #<pr>" --body-file <file> --pr <pr>` (labels `follow-up` + `change:<change>`, milestone,
-     recorded in github.json — so `/eng:task next`, `/eng:status` and the archive gate see it). No change (lite path)
-     → `gh issue create --label follow-up`. Link it from the PR; the rows become `DEFERRED → #<n>`
-   - **Fix required + minors** — also every MIN; S only if trivial (minor-fix rule below)
+   - **Fix in this PR** (recommended) — every BLK, MAJ and MIN, answer every Q; S when trivial. The default: what
+     review finds is fixed in the PR that caused it.
    - **Choose** — the user lists IDs to fix, and may decline others with a reason
    - **Stop here** — leave the ledger as is; report what is still open
+   **Follow-up candidates** — list them under the question, one line each with the reason, and only those that fit:
+   the fix belongs to another ticket or section; it needs a new module, config option, workflow or dependency
+   outside this ticket's scope; it waits on a product decision nobody can make now; or fixing it here would push the
+   PR past the size budget (`pr_size.py`). Everything else is fixed here. **Never create a follow-up on your own** —
+   each one needs the user's explicit confirmation ("R1-MIN-5 → follow-up? needs a retry config outside this ticket").
+   Confirmed → write their IDs and ledger rows to a file, then
+   `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/github_sync.py" followup --change openspec/changes/<change> --title
+   "Deferred findings from PR #<pr>" --body-file <file> --pr <pr>` (labels `follow-up` + `change:<change>`, milestone,
+   recorded in github.json — so `/eng:task next`, `/eng:status` and the archive gate see it). No change (lite path)
+   → `gh issue create --label follow-up`. Link it from the PR; the rows become `DEFERRED → #<n>`. Not confirmed →
+   fix it here or the user declines it.
 3. Do not edit any file until the user answers. Record the decision in the ledger under the round
    (`Decision: fix R1-BLK-1, R1-MAJ-2; declined R1-MIN-3 (user: out of scope)`). User-declined items are
    `DECLINED (user)`; a declined BLK/MAJ means exit criteria cannot be met — say so, and end as `STOPPED BY USER`.
 4. No user available (scheduled/unattended run) and no `--auto` → stop after the report; never fix unasked.
-`--auto` (only when the user asked for it) skips this checkpoint, fixing BLK, MAJ, Q and MIN; stop conditions still apply.
+`--auto` (only when the user asked for it) skips this checkpoint, fixing BLK, MAJ, Q and MIN in this PR; it never creates follow-ups — candidates are listed in the report for the user to confirm. Stop conditions still apply.
 
 ### Round N — Remediation (author) — only the IDs the user chose
 Work through the chosen findings in order BLOCKER → MAJOR → QUESTION → MINOR → SUGGESTION.
@@ -125,9 +131,9 @@ Before marking any BLK/MAJ FIXED run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/fix
 - **Questions:** answer from code/spec. If the answer needs a product or business decision, ask the user and pause the loop.
   If the answer reveals a problem, convert it into a new finding with a severity.
 - **Minor / suggestions:** fix, or DECLINE with a concrete reason (scope, trade-off, conflicts with spec). No silent ignores.
-  **Minor-fix rule:** a MIN/S fix only changes existing code (about 20 lines at most) — no new module, config option,
-  logging channel, workflow or dependency. Bigger → `DEFERRED → #<follow-up issue>`. New code added by fixes is where
-  later rounds find new problems.
+  **Minor-fix rule:** keep a MIN/S fix to what the finding needs. If it turns out to need a new module, config option,
+  logging channel, workflow or dependency, stop and ask: fix it here anyway, or propose it as a follow-up (created only
+  on confirmation). New code added by fixes is where later rounds find new problems, so it gets the same TDD and gates.
 - **Disagreement on a BLOCKER/MAJOR:** do not decline it yourself — write your reasoning in the ledger and ask the user to decide.
 - Commit per finding or per logical group, ticket tag first: `[TASK-44] fix(review): R1-BLK-1 add refund limit test and validation`.
 - Run the gates (build, tests, lint) after remediation. Mark items FIXED with commit refs.
