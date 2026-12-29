@@ -37,7 +37,7 @@ A change keeps the mode it was first synced with unless `--tracking` is given.
 6. **Create:** same command without `--dry-run`. Report the milestone / issue links, created ticket numbers and every
    warning (e.g. autolink needs repo admin).
 7. **Commit the mapping** (`tasks.md` with `[TASK-n]` tags + `github.json`):
-   `[NO-ISSUE] chore(openspec): link <change> tasks to GitHub issues`.
+   `[PLAN:<change>] chore(openspec): link tasks to GitHub issues` (`SYNC tag --plan <change>` prints the tag).
    If the default branch is protected, leave the changes uncommitted — `/eng:task` carries them into the first task's PR.
 8. **One-time repo setup** (ask; needs admin):
    - Squash merges titled by the PR so merge commits keep the tag:
@@ -46,4 +46,4 @@ A change keeps the mode it was first synced with unless `--tracking` is given.
 9. Next step for the user: `/eng:task next`.
 
 Re-run `/eng:epic` whenever `tasks.md` changes: it creates tickets for new tasks, links newly planned dependencies,
-ticks tasks whose ticket is closed, and refreshes the milestone / epic. Commit the resulting `tasks.md` as `[NO-ISSUE] chore(openspec): sync <change>`.
+ticks tasks whose ticket is closed, and refreshes the milestone / epic. Commit the resulting `tasks.md` as `[PLAN:<change>] chore(openspec): sync tickets`.

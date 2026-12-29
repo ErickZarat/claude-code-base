@@ -17,4 +17,5 @@ an architecture change, or reversing an earlier decision. Not for obvious or eas
 3. Status stays `Proposed` until the user agrees; then set `Accepted`.
 4. Link it from the PR body (*Decisions* line). During ticket work never edit the change's `design.md` — parallel PRs
    would conflict; `/eng:spec --before-archive` links every record of the change into `design.md` in one commit.
-   Outside a ticket (no open PR for the change), link it from `design.md` directly. `decisions.py list` shows all records.
+   Outside a ticket (no open PR for the change), link it from `design.md` directly and commit it as
+   `[ADR-<n>] docs(decision): <title>` (inside a ticket the ticket's tag is used). `decisions.py list` shows all records.

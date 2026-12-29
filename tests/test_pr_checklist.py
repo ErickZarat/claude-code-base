@@ -126,3 +126,11 @@ def test_title_tag_number_must_match_the_closed_issue():
 @pytest.mark.parametrize("title", ["[BUG-44] fix: refund total", "[FEATURE-44] feat: refunds", "[TASK-44] feat: x"])
 def test_any_kind_prefix_with_matching_number_passes(title):
     assert run_check(COMPLETE_BODY, title=title).returncode == 0
+
+
+
+@pytest.mark.parametrize("title", ["[PLAN:add-refunds] docs(spec): propose refunds", "[MAINT] chore(eng): update standards",
+                                   "[ADR-7] docs(decision): use Exposed"])
+def test_plan_maint_and_adr_prs_need_no_issue_link_or_acceptance_criteria(title):
+    body = "## Definition of Done\n- [x] Build, tests, lint pass\n"
+    assert run_check(body, title=title).returncode == 0

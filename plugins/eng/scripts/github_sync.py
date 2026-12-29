@@ -136,6 +136,11 @@ def tag_kind(issue_type: str | None, labels: list[str]) -> str:
     return DEFAULT_KIND
 
 
+def plan_tag(change: str) -> str:
+    """Tag for work on an OpenSpec change or plan outside a ticket: [PLAN:add-refunds]."""
+    return f"[PLAN:{Path(change.rstrip('/')).name}]"
+
+
 def issue_tag(issue_number: int, kind: str = DEFAULT_KIND) -> str:
     return f"[{kind}-{issue_number}]"
 
@@ -797,8 +802,9 @@ def main() -> int:
     tag_parser = commands.add_parser("tag", help="print the tag for an issue, e.g. [BUG-10]")
     branch_parser = commands.add_parser("branch")
     title_parser = commands.add_parser("title")
+    tag_parser.add_argument("--plan", help="OpenSpec change or plan name → [PLAN:<name>] (instead of --issue)")
     for issue_parser in (tag_parser, branch_parser, title_parser):
-        issue_parser.add_argument("--issue", type=int, required=True)
+        issue_parser.add_argument("--issue", type=int, required=issue_parser is not tag_parser)
         issue_parser.add_argument("--kind", help="BUG, FEATURE, TASK, … (default: looked up from the issue's type/labels)")
         issue_parser.add_argument("--repo")
     branch_parser.add_argument("--title", required=True)
@@ -806,6 +812,12 @@ def main() -> int:
     title_parser.add_argument("--title", required=True)
     arguments = parser.parse_args()
 
+    if arguments.command == "tag" and arguments.plan:
+        print(plan_tag(arguments.plan))
+        return 0
+    if arguments.command == "tag" and not arguments.issue:
+        print("error: tag needs --issue <n> or --plan <change>", file=sys.stderr)
+        return 2
     if arguments.command in ("tag", "branch", "title"):
         kind = arguments.kind.upper() if arguments.kind else \
             tag_kind(*GhCliClient(arguments.repo or detect_repo()).issue_type_and_labels(arguments.issue))

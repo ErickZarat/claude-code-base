@@ -48,7 +48,7 @@ def test_fresh_install_creates_rules_seeds_manifest_and_gitignore(plugin_copy, p
     assert (project / ".claude/settings.json").is_file()
     assert (project / ".pre-commit-config.yaml").is_file()
     assert SAMPLE_RULE in (project / ".claude/.eng-standards-manifest").read_text()
-    assert (project / ".claude/.eng-standards-version").read_text().strip() == "4.13.0"
+    assert (project / ".claude/.eng-standards-version").read_text().strip() == "5.0.0"
     gitignore = (project / ".gitignore").read_text().splitlines()
     assert "node_modules" in gitignore and ".env" in gitignore and "*.eng-new" in gitignore
     assert ".reviews/*/packet.md" in gitignore and "openspec/changes/*/reviews/*/packet.md" in gitignore
@@ -193,3 +193,11 @@ def test_template_settings_enable_companion_plugins():
 def test_duplicated_reuse_first_skill_is_gone():
     # ponytail's decision ladder (need it? → in the codebase? → stdlib → dependency) replaces it.
     assert not (PLUGIN_DIR / "skills/reuse-first").exists()
+
+
+def test_install_ships_the_commit_msg_hook_script(tmp_path):
+    # v5.0: .pre-commit-config.yaml runs .github/scripts/eng_commit_msg.py at the commit-msg stage.
+    target = tmp_path / "project"
+    target.mkdir()
+    subprocess.run(["bash", str(PLUGIN_DIR / "install.sh"), str(target)], check=True, capture_output=True)
+    assert (target / ".github/scripts/eng_commit_msg.py").is_file()

@@ -37,14 +37,14 @@
 - Summarize what changed, why, how it was verified, follow-ups and risks.
 
 ## Git
-- Small commits, Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`). Before ending any
+- Small commits, Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `chore:` …). Before ending any
   turn (question, checkpoint, error, done) commit everything — `<tag> wip: …` if unfinished. Push the ticket branch
-  before the review and after the review fixes; once it's on GitHub no commit stays unpushed. The Stop hook enforces
-  it. Never on the default branch.
-- Ticket work: one branch and one PR per ticket. Every commit message and the PR title start with `[<KIND>-<n>] ` —
-  KIND from the issue type or type label (BUG, FEATURE, TASK, STORY, CHORE, SPIKE), else ISSUE
-  (`[BUG-10] fix(refunds): …`); the PR body has `Closes #<n>` with the same number. No ticket: `[NO-ISSUE] `.
-- Every PR gets `/eng:dod` and one `/eng:review` round before it is marked ready. Never merge on your own.
+  before the review and after the review fixes, so no commit stays unpushed (Stop hook).
+- Every commit and PR title starts with a source tag (checked by a commit-msg hook):
+  `[<KIND>-<n>]` a ticket — KIND from the issue type or label (BUG, TASK…), else ISSUE; the PR has `Closes #<n>` ·
+  `[PLAN:<change>]` OpenSpec change or plan · `[ADR-<n>]` decision · `[MAINT]` repo/eng upkeep · `[NO-ISSUE]` last resort.
+- One branch and one PR per ticket. Every PR gets `/eng:dod` and one `/eng:review` round before it is marked ready.
+  Never merge on your own or commit to the default branch.
 - Team: claim a ticket before starting (`/eng:task` does); never start one assigned to someone else. Task PRs
   never edit `tasks.md` (sync ticks closed tickets); a dependency found while working is recorded with `block`.
 - Never force-push, hard-reset or rewrite shared history. Never commit secrets, `.env` files or build output.

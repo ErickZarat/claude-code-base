@@ -30,7 +30,8 @@ Change = the argument, or the only folder in `openspec/changes/` other than `arc
 
 ## `--before-archive` — run before `/opsx:archive`
 1. `SYNC sync --change openspec/changes/<change>` ticks tasks whose ticket is closed; then every task in `tasks.md` is
-   `[x]` and no ticket is open (`gh issue list --label "change:<change>" --state open`). Commit the ticked `tasks.md`.
+   `[x]` and no ticket is open (`gh issue list --label "change:<change>" --state open`). Commit the ticked `tasks.md`
+   as `[PLAN:<change>] chore(openspec): close tasks before archive`.
 2. `python3 $S/trace.py --change openspec/changes/<change> --fail-untested` — every scenario has a test. Report
    stale markers too.
 3. `python3 $S/spec_lint.py --change openspec/changes/<change>` — no ERROR.

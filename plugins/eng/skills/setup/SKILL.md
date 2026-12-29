@@ -41,4 +41,6 @@ argument-hint: "[--dry-run] [--user]"
    (`DietrichGebert/ponytail`) and `cursor-plugins` (`cursor/plugins`) marketplaces and enables `ponytail@ponytail` and
    `pstack@cursor-plugins` like `${CLAUDE_PLUGIN_ROOT}/template/.claude/settings.json`; show the diff and add them once the
    user agrees. ponytail's hooks need `node` on PATH — warn if `command -v node` fails.
-11. Remind the user to commit `.claude/`, `CLAUDE.md`, `.pre-commit-config.yaml` and `.gitignore` so teammates get the same setup.
+11. Remind the user to commit `.claude/`, `CLAUDE.md`, `.pre-commit-config.yaml` and `.gitignore` as
+    `[MAINT] chore(eng): install eng standards <version>` so teammates get the same setup, and to run
+    `pre-commit install --hook-type pre-commit --hook-type commit-msg` once per clone (the commit-msg hook checks tags).

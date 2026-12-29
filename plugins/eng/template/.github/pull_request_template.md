@@ -1,5 +1,6 @@
 <!-- Title: "[<KIND>-<n>] <type>: <summary>" — KIND from the issue type/label: BUG, FEATURE, TASK, STORY, CHORE,
-     SPIKE, or ISSUE when untyped (e.g. "[BUG-10] fix: null total"). "[NO-ISSUE] ..." when there is no ticket. -->
+     SPIKE, or ISSUE when untyped (e.g. "[BUG-10] fix: null total"). Without a ticket: "[PLAN:<change>] ..." (OpenSpec
+     change or plan), "[ADR-<n>] ..." (decision), "[MAINT] ..." (repo/eng upkeep); "[NO-ISSUE] ..." only as a last resort. -->
 Closes #
 <!-- Part of milestone / epic: ... -->
 

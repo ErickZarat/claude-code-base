@@ -3,6 +3,25 @@
 All notable changes to the `eng-standards` plugin. Versions follow semver; the version lives in
 `plugins/eng-standards/.claude-plugin/plugin.json`.
 
+## [5.0.0] — 2026-12-29
+### Changed — source tags say where the work comes from
+- New tags besides `[<KIND>-<n>]`: `[PLAN:<change>]` (OpenSpec change or `plan-change` plan, outside a ticket —
+  proposal, specs, epic sync, archive), `[ADR-<n>]` (decision record outside a ticket), `[MAINT]` (repo / eng upkeep:
+  setup, retro, CI, dependencies, docs). `[NO-ISSUE]` stays as a last resort.
+- PR title check accepts the five tags; the PR checklist asks `Closes #n` and acceptance criteria only of ticket PRs
+  (an `[ADR-7]` title is not matched against `Closes #7`).
+- New commit-msg hook `.github/scripts/eng_commit_msg.py` (pre-commit, `stages: [commit-msg]`, managed by the
+  installer) rejects commits without a tag; Merge/Revert/fixup!/squash!/amend! pass.
+- `github_sync.py tag --plan <change>` prints `[PLAN:<change>]`.
+- epic, spec (`--before-archive`), decision, plan-change, setup and retro commit with their tag; workflow rule, PR
+  template and README list the tags.
+### Breaking
+- Projects' CI now rejects `[CHANGE:…]`-style or other unknown tags, and local commits without a tag once the
+  commit-msg hook is installed.
+### Migration
+- Re-run `/eng:setup` (workflow rule, PR template, pre-commit config, new script), then once per clone:
+  `pre-commit install --hook-type pre-commit --hook-type commit-msg`. Old `[NO-ISSUE]` history needs no change.
+
 ## [4.13.0] — 2026-12-29
 ### Changed — no more `/opsx:apply` in eng projects
 - Template CLAUDE.md: never run or suggest `/opsx:apply` (OpenSpec suggests it after a proposal); the next steps are

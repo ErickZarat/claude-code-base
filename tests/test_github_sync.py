@@ -857,3 +857,9 @@ def test_resync_keeps_recorded_followups(change_dir):
     number = github_sync.create_followup(change_dir, client, "Deferred", "body")
     sync_default(change_dir, client)
     assert json.loads((change_dir / "github.json").read_text())["followups"] == [number]
+
+
+
+def test_plan_tag_names_the_change_or_plan():
+    assert github_sync.plan_tag("add-refunds") == "[PLAN:add-refunds]"
+    assert github_sync.plan_tag("openspec/changes/add-refunds/") == "[PLAN:add-refunds]"

@@ -7,6 +7,7 @@ one reviewed PR, and every merge traceable to its GitHub issue.** Works with or 
 - [Quickstart](#quickstart)
 - [Just say it: the router](#just-say-it-the-router)
 - [OpenSpec while working a ticket](#openspec-while-working-a-ticket)
+- [Source tags (commits and PR titles)](#source-tags-commits-and-pr-titles)
 - [Commit and push before stopping](#commit-and-push-before-stopping)
 - [Follow-ups (deferred review findings)](#follow-ups-deferred-review-findings)
 - [Commands at a glance](#commands-at-a-glance)
@@ -106,6 +107,26 @@ artifacts (`proposal.md`, `design.md`, `specs/`, `tasks.md`) are **read-only**. 
 | Product or scope question | stop, ask, list under *Pending decisions* — never guessed |
 | Spec wrong or incomplete | stop and offer an amendment: the `planner` (opus, `mode: amend`) edits proposal/specs/design through `openspec instructions`, runs `spec_lint`, shows the diff; once you approve it lands as its **own `docs(spec):` commit in the same PR**. New tasks are listed for `/eng:epic` after merge, never written into `tasks.md` |
 
+## Source tags (commits and PR titles)
+
+Every commit message and PR title starts with a tag that says where the work comes from, so `git log --grep` finds
+all of it:
+
+| Tag | Work from | Example |
+|---|---|---|
+| `[<KIND>-<n>]` | a GitHub issue (KIND from its type or label: BUG, FEATURE, TASK…, else ISSUE) | `[TASK-44] feat(refunds): add endpoint (1.2)` |
+| `[PLAN:<change>]` | an OpenSpec change or a `plan-change` plan, outside a ticket: proposal, specs, epic sync, archive | `[PLAN:add-refunds] chore(openspec): sync tickets` |
+| `[ADR-<n>]` | a decision record made outside a ticket | `[ADR-7] docs(decision): use Exposed over JPA` |
+| `[MAINT]` | repo or eng upkeep: setup, retro rules, CI, dependencies, docs | `[MAINT] chore(eng): install eng standards 5.0.0` |
+| `[NO-ISSUE]` | last resort, e.g. an urgent hotfix — prefer `/eng:task new` | `[NO-ISSUE] fix: …` |
+
+Commits inside a ticket's PR — including a `docs(spec):` amendment — keep the ticket's tag.
+`git log --grep "PLAN:add-refunds"` shows a change's own history; its tickets carry the `change:add-refunds` label.
+The PR title check accepts all five, the PR checklist asks `Closes #n` and acceptance criteria only of ticket PRs, and
+a **commit-msg hook** (`.github/scripts/eng_commit_msg.py`, via pre-commit) checks every commit —
+run `pre-commit install --hook-type pre-commit --hook-type commit-msg` once per clone.
+`github_sync.py tag --plan <change>` prints a plan tag.
+
 ## Commit and push before stopping
 
 Claude never ends a turn — a question, a review checkpoint, an error, or done — with uncommitted work on a ticket
@@ -167,7 +188,7 @@ A follow-up is found if it is labelled on GitHub *or* recorded in `github.json`.
 | 6. Next | `/clear`, `/eng:task next` | Picks the next ticket that is open and has no PR |
 
 No OpenSpec in a project? Describe the change, Claude writes a `plan-change` plan, then `/eng:dod` and
-`/eng:review` on the PR. Title it `[NO-ISSUE] …`, or create the issue by hand and use its tag (`[BUG-n]`, `[FEATURE-n]`, or `[ISSUE-n]` if untyped).
+`/eng:review` on the PR. Title it `[PLAN:<slug>] …` (the plan's name), or create the issue by hand and use its tag (`[BUG-n]`, `[FEATURE-n]`, or `[ISSUE-n]` if untyped).
 
 ---
 
@@ -234,10 +255,10 @@ Part of milestone: Add refunds (add-refunds)
 **What enforces it (CI, installed by `/eng:setup`)**
 | Check | Fails when |
 |---|---|
-| `PR title` (`eng-pr-title.yml`) | Title doesn't start with `[<KIND>-<n>] ` (e.g. `[BUG-10] `) or `[NO-ISSUE] ` |
+| `PR title` (`eng-pr-title.yml`) | Title doesn't start with a source tag: `[<KIND>-<n>] `, `[PLAN:<change>] `, `[ADR-<n>] `, `[MAINT] ` or `[NO-ISSUE] ` |
 | `PR checklist` (`eng-pr-checklist.yml`) | A **ready** PR has no `Closes #n`, lacks the Acceptance criteria / DoD sections, or has any unchecked item in them or in Pending decisions. Draft PRs only get the list of pending items |
 
-Make both required checks in branch protection. Dependabot/Renovate are exempt. `[NO-ISSUE]` PRs need no issue link
+Make both required checks in branch protection. Dependabot/Renovate are exempt. `[PLAN:…]`, `[ADR-n]`, `[MAINT]` and `[NO-ISSUE]` PRs need no issue link
 or acceptance criteria, only the DoD. `/eng:epic` also offers *squash merge, commit title = PR title* (merge commits
 keep the tag) and adds autolinks for `ISSUE-`, `TASK-`, `BUG-`, `FEATURE-`, `STORY-`, `CHORE-`, `SPIKE-` so tags are
 clickable (both need repo admin). The PR checklist also fails if the title tag's number differs from `Closes #n`. `openspec/changes/<change>/github.json` stores the

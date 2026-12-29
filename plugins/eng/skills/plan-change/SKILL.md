@@ -37,5 +37,7 @@ Behaviours in implementation order, each with its test: unit / integration / edg
 ## Risks and rollback
 ```
 
-4. **Wait for approval.** Then implement step by step, verifying each step before the next.
+4. **Wait for approval.** Then implement step by step, verifying each step before the next. A kept plan file is
+   committed as `[PLAN:<slug>] docs(plan): <goal>`; implementation commits use the ticket's tag when there is one,
+   else `[PLAN:<slug>]` too.
 5. If reality diverges from the plan, stop, update the plan, and say what changed and why.

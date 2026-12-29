@@ -1,5 +1,6 @@
 # Second safety net that does not depend on Claude: blocks commits containing secrets.
-# Setup once per clone:  pip install pre-commit && pre-commit install && pre-commit autoupdate
+# Setup once per clone:  pip install pre-commit && pre-commit install --hook-type pre-commit --hook-type commit-msg
+#                        && pre-commit autoupdate
 repos:
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.21.2  # run `pre-commit autoupdate` to move to the latest release
@@ -11,3 +12,10 @@ repos:
       - id: detect-private-key
       - id: check-added-large-files
       - id: check-merge-conflict
+  - repo: local
+    hooks:
+      - id: eng-commit-msg
+        name: commit message starts with a source tag ([TASK-44], [PLAN:<change>], [ADR-<n>], [MAINT], [NO-ISSUE])
+        entry: python3 .github/scripts/eng_commit_msg.py
+        language: system
+        stages: [commit-msg]

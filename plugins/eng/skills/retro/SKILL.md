@@ -19,6 +19,7 @@ model: sonnet
    `findAll` without a limit is not allowed"). Skip classes an existing rule in `.claude/rules/` already covers —
    say so instead, and point at why it was missed (rule too vague? wrong file?).
 3. Show the table `problem class · count · proposed rule · target file` and ask which to add. Never add rules unasked.
-4. Approved rules go in `.claude/rules/learned.md` (project-owned — `/eng:setup` never overwrites it), one line each,
+4. Approved rules go in `.claude/rules/learned.md` (project-owned — `/eng:setup` never overwrites it; commit as
+   `[MAINT] chore(eng): learned rules from <change>`), one line each,
    with the date and problem class as a trailing comment. Create the file with a `# Learned rules` heading if missing.
 5. If a rule would help every project, suggest proposing it upstream in claude-code-base.

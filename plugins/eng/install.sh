@@ -23,7 +23,7 @@ PLUGIN_VERSION="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$PLUGIN_DIR/.clau
 
 MANAGED_PATHS=(".claude/rules" ".pre-commit-config.yaml" ".github/workflows/eng-pr-title.yml"
   ".github/workflows/eng-pr-checklist.yml" ".github/scripts/eng_pr_checklist.py"
-  ".github/workflows/eng-contracts.yml" ".github/scripts/eng_contract_check.py")
+  ".github/workflows/eng-contracts.yml" ".github/scripts/eng_contract_check.py" ".github/scripts/eng_commit_msg.py")
 SEED_PATHS=("CLAUDE.md" ".claude/settings.json" ".github/pull_request_template.md")
 GITIGNORE_ENTRIES=(".env" ".env.*" "!.env.example" "CLAUDE.local.md" ".claude/settings.local.json" "*.eng-new"
   ".reviews/*/packet.md" "openspec/changes/*/reviews/*/packet.md")
