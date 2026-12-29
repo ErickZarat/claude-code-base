@@ -167,5 +167,5 @@ def test_task_suggests_clear_after_the_plan_and_resumes_from_it():
 
 
 def test_router_mentions_when_ticket_plans_use_opus():
-    row = next(line for line in ROUTER.read_text().splitlines() if "/eng:task next" in line)
+    row = next(line for line in ROUTER.read_text().splitlines() if line.startswith("| to work on the next"))
     assert "M+" in row
