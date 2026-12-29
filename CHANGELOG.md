@@ -3,6 +3,14 @@
 All notable changes to the `eng-standards` plugin. Versions follow semver; the version lives in
 `plugins/eng-standards/.claude-plugin/plugin.json`.
 
+## [4.13.0] — 2026-12-29
+### Changed — no more `/opsx:apply` in eng projects
+- Template CLAUDE.md: never run or suggest `/opsx:apply` (OpenSpec suggests it after a proposal); the next steps are
+  `/eng:spec` → `/eng:epic` → `/eng:task next`.
+- Router: "apply the change" / "implement the proposal" → `/eng:spec`, `/eng:epic` (confirmed), `/eng:task next`.
+### Migration
+- Re-run `/eng:setup` for the CLAUDE.md line (CLAUDE.md is project-owned: accept the suggested addition).
+
 ## [4.12.1] — 2026-12-29
 ### Fixed
 - `/eng:task` step 5 still mentioned the removed PR size check; the guard test now also catches "over budget" / "PR size".

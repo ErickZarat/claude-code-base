@@ -40,6 +40,8 @@ TODO: where domain code, adapters, config, tests and migrations live.
   `/opsx:propose` → `/eng:spec` (lint + questions) → approve → `/eng:epic` (milestone + one ticket per tasks.md section) →
   `/eng:task next` per ticket = one tasks.md section (one branch + one PR each, DoD + one review round) → merge →
   `/eng:spec --before-archive` → `/opsx:archive`.
+- Never run or suggest `/opsx:apply` (OpenSpec suggests it after a proposal): it implements the whole change in one
+  session without tickets, TDD gates or review. After a proposal the next steps are `/eng:spec` → `/eng:epic` → `/eng:task next`.
 - Bugs and small fixes: `/eng:task <issue>` or `/eng:task new "title" --bug` (lite path, no proposal).
 - Team: `/eng:status` shows who is on what, what is blocked and what is ready; `/eng:task next` claims the next ready ticket.
 - Decisions: `docs/decisions/` (`/eng:decision`). Recurring review findings → `/eng:retro` → `.claude/rules/learned.md`.

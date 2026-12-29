@@ -13,6 +13,7 @@ with the 2–3 candidate rows; never guess.
 | The user wants… (any language, any wording) | Target | Runs in |
 |---|---|---|
 | a new feature / change / "let's build X" | `/opsx:propose` — via the `planner` agent, `mode: proposal`, **model opus**; then `/eng:spec` on its output | planner subagent (opus) |
+| "apply the change" / `/opsx:apply` / "implement the proposal" | not apply: `/eng:spec` if not linted, `/eng:epic` (tickets, **confirm first**), then `/eng:task next` per ticket — say why in one line | main session |
 | to check or tighten a proposal / specs | `/eng:spec` | main session |
 | "the spec is wrong / missing a scenario" mid-ticket | `planner` agent, `mode: amend`, **model opus** → diff → user approves → own commit in the ticket PR (see `/eng:task`) | planner subagent (opus) |
 | tickets on GitHub for a change | `/eng:epic` — **confirm first** (creates issues) | main session |

@@ -113,3 +113,15 @@ def test_minor_fix_rule_no_longer_defers_on_its_own():
     rule = REVIEW.split("**Minor-fix rule:**", 1)[1].split("\n- **", 1)[0]
     assert "DEFERRED" not in rule
     assert "ask" in rule.lower()
+
+
+# --- v4.13: nothing in an eng project steers to /opsx:apply --------------------------------------
+
+def test_template_claude_md_says_not_to_use_opsx_apply():
+    claude_md = (PLUGIN / "template/CLAUDE.md").read_text()
+    assert "Never run or suggest `/opsx:apply`" in claude_md
+
+
+def test_router_turns_apply_requests_into_epic_and_tasks():
+    row = next(line for line in ROUTER.splitlines() if "/opsx:apply" in line)
+    assert "/eng:epic" in row and "/eng:task" in row
