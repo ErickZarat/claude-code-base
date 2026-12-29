@@ -3,6 +3,10 @@
 All notable changes to the `eng-standards` plugin. Versions follow semver; the version lives in
 `plugins/eng-standards/.claude-plugin/plugin.json`.
 
+## [4.12.1] — 2026-12-29
+### Fixed
+- `/eng:task` step 5 still mentioned the removed PR size check; the guard test now also catches "over budget" / "PR size".
+
 ## [4.12.0] — 2026-12-14
 ### Changed — the same findings table every time, and a checkpoint you answer with a click
 - Review report: one fixed findings table `| # | Sev | ID | Area | Location | Finding | Proposed fix |` with severity

@@ -14,5 +14,5 @@ def test_no_budget_left_in_skills_agents_rules_or_templates():
     places = [*PLUGIN.glob("skills/*/SKILL.md"), *PLUGIN.glob("agents/*.md"), *PLUGIN.glob("template/**/*.md"),
               PLUGIN / "openspec/config-rules.yaml", PLUGIN / "scripts/spec_lint.py", ROOT / "README.md"]
     offenders = [str(path.relative_to(ROOT)) for path in places
-                 if any(term in path.read_text() for term in ("pr_size", "size budget", "~600", "PR_LINE_BUDGET"))]
+                 if any(term in path.read_text() for term in ("pr_size", "size budget", "~600", "PR_LINE_BUDGET", "over budget", "PR size"))]
     assert offenders == []

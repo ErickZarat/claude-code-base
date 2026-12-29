@@ -140,8 +140,8 @@ Never fix them by hand. When something is missing or wrong, classify it and act:
   `<tag> docs(spec): <what changed>` — spec and code never in one commit. New tasks it finds are not written into
   `tasks.md`: list them under *Pending decisions* so the user adds them with `/eng:epic` after merge.
 
-## 5. Definition of done (PR size + fresh-eyes pre-review, once per PR)
-Run the `dod` skill — gates, the PR size check (split if over budget) and, once for the whole PR, the `pre-reviewer`
+## 5. Definition of done (fresh-eyes pre-review, once per PR)
+Run the `dod` skill — gates and, once for the whole PR, the `pre-reviewer`
 agent: the reviewers' checklist read by an agent that didn't write the code. Fix what it finds before opening the
 PR: every finding fixed here is one the review round doesn't raise.
 
